@@ -162,6 +162,26 @@ export type AppUser = SessionUser & {
   marketingOptIn?: boolean;
   provider: "password" | "google";
   createdAt: string;
+  /**
+   * Sign-in blocked by an admin. Set from the customers table.
+   *
+   * This was missing here while `disabled` had been on the Mongoose schema in
+   * models/User.ts all along, and CustomersTable had been reading and writing
+   * it in six places. `next dev` never type-checks, so it worked locally and
+   * only surfaced on the Hostinger build:
+   *
+   *   Type error: Property 'disabled' does not exist on type 'AppUser'.
+   *
+   * Optional, not `disabled: boolean`, even though the schema declares it
+   * required with `default: false`. getUsers() reads with `.lean()`, and lean
+   * queries hand back the raw documents from the driver — mongoose never
+   * hydrates them, so it never applies schema defaults. Any account created
+   * before this field existed comes back without it. `boolean` would be the
+   * type telling a comfortable lie; `boolean | undefined` is what actually
+   * arrives, and every reader already treats a missing value as "not
+   * disabled".
+   */
+  disabled?: boolean;
 };
 
 export type ContactMessage = {
