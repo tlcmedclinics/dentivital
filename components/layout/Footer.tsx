@@ -5,9 +5,18 @@ import NewsletterForm from "@/components/forms/NewsletterForm";
 import { LOGO } from "@/lib/assets";
 
 const EXPLORE = [
-  { href: "/products/60-pcs-teeth-whitening-strips", label: "60 PCs Whitening Strips" },
-  { href: "/products/42-pcs-teeth-whitening-strips", label: "42 PCs Whitening Strips" },
-  { href: "/products/28-pcs-teeth-whitening-strips", label: "28 PCs Whitening Strips" },
+  {
+    href: "/products/60-pcs-teeth-whitening-strips",
+    label: "60 PCs Whitening Strips",
+  },
+  {
+    href: "/products/42-pcs-teeth-whitening-strips",
+    label: "42 PCs Whitening Strips",
+  },
+  {
+    href: "/products/28-pcs-teeth-whitening-strips",
+    label: "28 PCs Whitening Strips",
+  },
   { href: "/products/dentivital-brush", label: "Dentivital Brush" },
 ];
 
@@ -34,7 +43,12 @@ const COMPANY = [
  */
 function TikTok({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+      className={className}
+    >
       <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06V9.7a5.71 5.71 0 1 0 4.91 5.66V9.01a7.35 7.35 0 0 0 4.29 1.37V7.29a4.28 4.28 0 0 1-3.23-1.47Z" />
     </svg>
   );
@@ -86,8 +100,9 @@ export default function Footer() {
             />
           </div>
           <p className="mt-4 text-sm leading-relaxed text-dv-ink-soft">
-            Dentivital goes beyond surface-level whitening, addressing underlying oral health with
-            clinically-proven products made from natural ingredients.
+            Dentivital goes beyond surface-level whitening, addressing
+            underlying oral health with clinically-proven products made from
+            natural ingredients.
           </p>
           <div className="mt-5 flex gap-2">
             {SOCIALS.map(({ href, label, Icon }) => (
@@ -110,7 +125,10 @@ export default function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {EXPLORE.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-dv-ink-soft transition-colors hover:text-dv-coral-600">
+                <Link
+                  href={l.href}
+                  className="text-dv-ink-soft transition-colors hover:text-dv-coral-600"
+                >
                   {l.label}
                 </Link>
               </li>
@@ -123,7 +141,10 @@ export default function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {COMPANY.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-dv-ink-soft transition-colors hover:text-dv-coral-600">
+                <Link
+                  href={l.href}
+                  className="text-dv-ink-soft transition-colors hover:text-dv-coral-600"
+                >
                   {l.label}
                 </Link>
               </li>
@@ -134,14 +155,7 @@ export default function Footer() {
         <div>
           <p className="eyebrow text-dv-teal-700">Stay in touch</p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li>
-              <a
-                href="tel:+923100404444"
-                className="flex items-center gap-2 text-dv-ink-soft transition-colors hover:text-dv-coral-600"
-              >
-                <Phone className="h-3.5 w-3.5" /> +92 310 0404444
-              </a>
-            </li>
+            {" "}
             <li>
               <a
                 href="mailto:info@dentivital.com"
@@ -151,7 +165,9 @@ export default function Footer() {
               </a>
             </li>
           </ul>
-          <p className="mt-5 text-xs text-dv-ink-soft">Get the latest deals and offers by email.</p>
+          <p className="mt-5 text-xs text-dv-ink-soft">
+            Get the latest deals and offers by email.
+          </p>
           <div className="mt-3">
             <NewsletterForm compact />
           </div>

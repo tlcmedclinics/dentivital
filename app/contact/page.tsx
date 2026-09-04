@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 const CHANNELS = [
-  { Icon: Phone, label: "Phone", value: "+92 310 0404444 ", href: "tel:+923100404444" },
   {
     Icon: Mail,
     label: "Email",
