@@ -1,8 +1,9 @@
 import type Stripe from "stripe";
+import type { HydratedDocument } from "mongoose";
 import { stripe } from "@/lib/stripe";
 import { connectDB } from "@/lib/db";
 import Coupon from "@/models/Coupon";
-import Order from "@/models/Order";
+import Order, { type IOrder } from "@/models/Order";
 import Product from "@/models/Product";
 
 /**
@@ -16,10 +17,42 @@ import Product from "@/models/Product";
  * It is idempotent — calling it twice on the same order does nothing the
  * second time, so stock is never decremented and a coupon never counted twice.
  */
-type OrderDoc = Awaited<ReturnType<typeof Order.findById>>;
-
+/**
+ * ── Why the order is typed from IOrder and not from the model ──
+ *
+ * This used to say:
+ *
+ *   type OrderDoc = Awaited<ReturnType<typeof Order.findById>>;
+ *
+ * which looks like the careful way to do it — derive the type from the thing
+ * that actually returns it — and it produced `{}`. Every property access on
+ * the order was then a type error, starting with:
+ *
+ *   Property 'paymentStatus' does not exist on type '{}'.
+ *
+ * The reason is one line at the bottom of models/Order.ts:
+ *
+ *   export default models.Order || model<IOrder>("Order", OrderSchema);
+ *
+ * That pattern exists so Next's dev server doesn't re-register the model on
+ * every hot reload, and it is correct at runtime. But `models` is typed by
+ * mongoose as a bag of `Model<any>`, so the export's type is a union of
+ * `Model<any>` and `Model<IOrder>` — and asking that union what findById
+ * returns gives TypeScript nothing it can pin down. It resolves to `{}`: not
+ * an error, just an object with no known properties.
+ *
+ * `HydratedDocument<IOrder>` says the same thing directly — a saved mongoose
+ * document with this project's order fields on it, plus `.save()`. IOrder is
+ * the schema's own interface, so it cannot drift from the database.
+ *
+ * The model export itself is left alone deliberately. Casting it to
+ * `Model<IOrder>` would fix this at the source, but it would also switch on
+ * real type checking at every other place that touches an order — all of them
+ * currently typed `any` and therefore unchecked. That is worth doing, and it
+ * is not worth doing in the middle of a deploy.
+ */
 export async function markOrderPaid(
-  order: NonNullable<OrderDoc>,
+  order: HydratedDocument<IOrder>,
   session: Stripe.Checkout.Session
 ): Promise<boolean> {
   if (order.paymentStatus === "paid") return false;
