@@ -13,6 +13,8 @@
     "fix:dashes": "tsx scripts/remove-dashes.mts"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
     "@stripe/stripe-js": "^9.12.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.0",

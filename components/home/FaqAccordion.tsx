@@ -19,10 +19,10 @@ export default function FaqAccordion({ faqs }: { faqs: Faq[] }) {
                 onClick={() => setOpenId(isOpen ? null : faq._id)}
                 aria-expanded={isOpen}
                 aria-controls={`faq-panel-${faq._id}`}
-                className="group flex w-full items-center justify-between gap-6 py-6 text-left"
+                className="group flex w-full items-center justify-between gap-6 py-5 text-left"
               >
                 <span
-                  className={`font-display text-xl leading-snug transition-colors sm:text-2xl ${
+                  className={`font-display text-lg leading-snug transition-colors sm:text-xl ${
                     isOpen ? "text-dv-plum-500" : "text-dv-teal-900 group-hover:text-dv-plum-500"
                   }`}
                 >

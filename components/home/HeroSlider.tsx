@@ -138,7 +138,7 @@ export default function HeroSlider() {
         style={{ borderStyle: "dashed" }}
       />
 
-      <div className="dv-container grid items-center md:min-h-[calc(100svh-6.5rem)] gap-10 pb-28 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-8 md:pb-32 md:pt-14 lg:gap-16">
+      <div className="dv-container grid items-center md:min-h-[min(calc(100svh-6.5rem),46rem)] gap-10 pb-28 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-8 md:pb-32 md:pt-14 lg:gap-16">
         {/* Text */}
         <div className="relative z-10 min-h-[24rem] sm:min-h-[22rem]" aria-live="polite">
           <AnimatePresence mode="wait">

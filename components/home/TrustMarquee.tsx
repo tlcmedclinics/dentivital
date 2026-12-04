@@ -31,7 +31,7 @@ export default function TrustMarquee() {
                   className="object-contain"
                 />
               </span>
-              <span className="whitespace-nowrap font-display text-lg text-dv-teal-900">{badge.label}</span>
+              <span className="whitespace-nowrap font-display text-base text-dv-teal-900">{badge.label}</span>
             </li>
           ))}
         </ul>

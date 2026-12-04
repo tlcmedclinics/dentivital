@@ -1,26 +1,13 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Manrope } from "next/font/google";
+// Fonts are bundled from npm (self-hosted), so the build never has to reach
+// Google Fonts. Bodoni Moda for headings, Manrope for everything else.
+import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import Providers from "@/components/layout/Providers";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { getSession } from "@/lib/auth";
-
-// Display: Bodoni Moda, a high-contrast serif with an optical-size axis, so
-// big headlines stay crisp and elegant. Body/UI: Manrope, clean and very
-// readable at small sizes.
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
-  subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -47,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           before React hydrates, which React reports as a mismatch. */}
       <body
         suppressHydrationWarning
-        className={`${bodoni.variable} ${manrope.variable} antialiased`}
+        className="antialiased"
       >
         <Providers initialUser={session}>
           <SiteChrome>{children}</SiteChrome>

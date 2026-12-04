@@ -104,7 +104,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="flex items-start justify-between gap-3">
           <Link
             href={`/products/${product.slug}`}
-            className="font-display text-xl leading-tight text-dv-teal-900 transition-colors hover:text-dv-plum-500"
+            className="font-display text-lg leading-tight text-dv-teal-900 transition-colors hover:text-dv-plum-500"
           >
             {product.name}
           </Link>

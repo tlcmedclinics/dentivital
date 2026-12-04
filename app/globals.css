@@ -16,6 +16,9 @@
    `dv-plum-*` is available as an alias for new code.
 --------------------------------------------------------------------------- */
 :root {
+  --font-bodoni: "Bodoni Moda Variable";
+  --font-manrope: "Manrope Variable";
+
   /* Teal — primary. Sampled #458C9A, with darker shades for surfaces/text. */
   --dv-teal-900: #17414a;
   --dv-teal-700: #2a6875;
@@ -140,15 +143,15 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   body {
-    font-size: 16px;
+    font-size: 15.5px;
   }
 }
 
@@ -275,22 +278,22 @@ input[type="range"] {
     font-variation-settings: "opsz" 36;
   }
   .dv-display-1 {
-    font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.2rem);
+    font-size: clamp(2.3rem, 1.75rem + 2.4vw, 3.9rem);
     line-height: 1;
     letter-spacing: -0.035em;
   }
   .dv-display-2 {
-    font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);
+    font-size: clamp(1.8rem, 1.45rem + 1.4vw, 2.65rem);
     line-height: 1.04;
     letter-spacing: -0.03em;
   }
   .dv-display-3 {
-    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
   .dv-lede {
-    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    font-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
     line-height: 1.7;
     max-width: 34rem;
   }
@@ -304,8 +307,8 @@ input[type="range"] {
     gap: 0.6rem;
     overflow: hidden;
     border-radius: 999px;
-    padding: 0.95rem 1.75rem;
-    font-size: 0.9rem;
+    padding: 0.8rem 1.5rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     transition: transform 0.35s var(--ease-dv), background-color 0.3s ease,

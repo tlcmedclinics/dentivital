@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
 
         <div>
           <p className="eyebrow capitalize text-dv-coral-600">{product.category}</p>
-          <h1 className="dv-display-3 mt-3 text-dv-teal-900 sm:text-[2.6rem]">
+          <h1 className="dv-display-3 mt-3 text-dv-teal-900">
             {product.name}
           </h1>
 

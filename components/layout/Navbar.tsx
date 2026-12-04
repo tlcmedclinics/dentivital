@@ -123,8 +123,8 @@ export default function Navbar() {
       <div
         className={`border-b transition-all duration-300 ${
           scrolled
-            ? "border-dv-line bg-white/85 shadow-soft backdrop-blur-xl"
-            : "border-transparent bg-white/60 backdrop-blur-md"
+            ? "border-dv-line bg-white/95 shadow-soft backdrop-blur-xl"
+            : "border-dv-line/60 bg-white/95 backdrop-blur-md"
         }`}
       >
         <div
@@ -306,7 +306,7 @@ export default function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    className="block rounded-xl px-3 py-3 font-display text-2xl text-dv-teal-900 transition-colors hover:bg-dv-mint-100"
+                    className="block rounded-xl px-3 py-2.5 font-display text-xl text-dv-teal-900 transition-colors hover:bg-dv-mint-100"
                   >
                     {link.label}
                   </Link>

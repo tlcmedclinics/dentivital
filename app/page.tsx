@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Check, PackageSearch } from "lucide-react";
 import HeroSlider from "@/components/home/HeroSlider";
 import TrustMarquee from "@/components/home/TrustMarquee";
-import ShadeGuide from "@/components/home/ShadeGuide";
 import TestimonialsGrid from "@/components/home/TestimonialsGrid";
 import FaqAccordion from "@/components/home/FaqAccordion";
 import NewsletterForm from "@/components/forms/NewsletterForm";
@@ -24,6 +23,7 @@ import {
   FOUNDER,
   INGREDIENT_IMAGES,
   LEAD_MAGNET,
+  PRODUCT_IMAGES,
   SOCIAL_PROOF,
   TEXTURES,
 } from "@/lib/assets";
@@ -75,7 +75,7 @@ export default async function Home() {
       <TrustMarquee />
 
       {/* ------------------------------------------------ featured products */}
-      <section className="dv-container py-24 md:py-32">
+      <section className="dv-container py-20 md:py-28">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
             <FadeIn>
@@ -138,14 +138,14 @@ export default async function Home() {
 
             <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-1 lg:pt-10">
               <FadeIn>
-                <h3 className="font-display text-2xl text-white">The problem</h3>
+                <h3 className="font-display text-xl text-white">The problem</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/70">
                   Most whitening products only change the colour. They leave weak enamel and tired
                   gums as they were, and your mouth is where the rest of your health starts.
                 </p>
               </FadeIn>
               <FadeIn delay={0.12}>
-                <h3 className="font-display text-2xl text-white">Our answer</h3>
+                <h3 className="font-display text-xl text-white">Our answer</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/70">
                   A strip already sits on your teeth for 30 minutes. We use that time to restore
                   enamel and care for your gums as well, with natural ingredients and clinical
@@ -165,14 +165,33 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="mt-20 md:mt-28">
-            <ShadeGuide />
-          </div>
+          {/* Cinematic product band */}
+          <ClipReveal className="relative mt-16 aspect-[4/3] overflow-hidden rounded-[2rem] sm:aspect-[21/9] md:mt-24">
+            <Parallax className="absolute -inset-y-10 inset-x-0" distance={40}>
+              <Image
+                src={PRODUCT_IMAGES.lifestyle}
+                alt="Dentivital whitening strips on a wooden table with coconut, in a green forest"
+                fill
+                sizes="(max-width: 1280px) 100vw, 1200px"
+                className="object-cover"
+              />
+            </Parallax>
+            <div className="absolute inset-0 bg-gradient-to-t from-dv-teal-900/80 via-dv-teal-900/10 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+              <p className="max-w-md font-display text-xl leading-snug text-white sm:text-2xl">
+                Made with echinacea, myrrh, coconut oil and hydroxyapatite.
+              </p>
+              <Link href="/products" className="dv-btn dv-btn-primary self-start sm:self-auto">
+                Explore the range
+                <ArrowRight className="dv-btn-icon h-4 w-4" />
+              </Link>
+            </div>
+          </ClipReveal>
         </div>
       </section>
 
       {/* ------------------------------------------------------- ingredients */}
-      <section className="dv-container py-24 md:py-32">
+      <section className="dv-container py-20 md:py-28">
         <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
           <div>
             <FadeIn>
@@ -199,17 +218,17 @@ export default async function Home() {
                 i % 2 === 1 ? "sm:border-l sm:border-dv-line lg:border-l" : ""
               }`}
             >
-              <div className="relative h-36 w-36 overflow-hidden rounded-full bg-white shadow-soft ring-1 ring-dv-line transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105">
+              <div className="relative h-28 w-28 overflow-hidden rounded-full bg-white shadow-soft ring-1 ring-dv-line transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105">
                 <Image
                   src={ingredient.img}
                   alt={ingredient.name}
                   fill
-                  sizes="144px"
+                  sizes="112px"
                   className="object-cover"
                 />
               </div>
               <p className="mt-7 text-sm font-semibold text-dv-plum-500">{ingredient.role}</p>
-              <h3 className="mt-1 font-display text-3xl text-dv-teal-900">{ingredient.name}</h3>
+              <h3 className="mt-1 font-display text-2xl text-dv-teal-900">{ingredient.name}</h3>
               <ul className="mt-4 space-y-1.5 text-sm text-dv-ink-soft">
                 {ingredient.points.map((point) => (
                   <li key={point}>{point}</li>
@@ -221,7 +240,7 @@ export default async function Home() {
       </section>
 
       {/* ----------------------------------------------------------- founder */}
-      <section className="relative isolate overflow-hidden py-24 md:py-32">
+      <section className="relative isolate overflow-hidden py-20 md:py-28">
         <Image
           src={TEXTURES.marble}
           alt=""
@@ -236,7 +255,7 @@ export default async function Home() {
               <p className="eyebrow text-dv-plum-500">From our founder</p>
             </FadeIn>
             <FadeIn delay={0.1}>
-              <blockquote className="mt-5 font-display text-[1.65rem] leading-[1.3] text-dv-teal-900 sm:text-[2.1rem]">
+              <blockquote className="mt-5 font-display text-[1.35rem] leading-[1.4] text-dv-teal-900 sm:text-[1.65rem]">
                 &ldquo;Current whitening products focus on whitening only. Based on my 30 years of
                 clinical practice, I believe there&apos;s a better approach: whitening with zero
                 sensitivity that also restores enamel and improves gum health.&rdquo;
@@ -292,7 +311,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------ social proof */}
-      <section className="dv-container py-24 md:py-32">
+      <section className="dv-container py-20 md:py-28">
         <div className="grid items-center gap-14 md:grid-cols-2">
           <div>
             <FadeIn>
@@ -302,7 +321,7 @@ export default async function Home() {
               <CountUp
                 to={100000}
                 suffix="+"
-                className="dv-brand-gradient block text-[clamp(3.6rem,2rem+7vw,7.5rem)] leading-none tracking-[-0.04em]"
+                className="dv-brand-gradient block text-[clamp(3rem,2rem+3.6vw,5rem)] leading-none tracking-[-0.03em]"
               />
               <span className="dv-display-3 mt-3 block">sensitive smiles, and counting</span>
             </h2>
@@ -338,13 +357,13 @@ export default async function Home() {
 
       {/* ------------------------------------------------------ testimonials */}
       {testimonials.length > 0 && (
-        <section className="dv-container pb-24 md:pb-32">
+        <section className="dv-container pb-20 md:pb-28">
           <TestimonialsGrid testimonials={testimonials} />
         </section>
       )}
 
       {/* ------------------------------------------------------- lead magnet */}
-      <section className="dv-container pb-24 md:pb-32">
+      <section className="dv-container pb-20 md:pb-28">
         <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-dv-teal-900 px-7 py-12 text-dv-mint-50 sm:px-12 md:grid-cols-2 md:px-16 md:py-16">
           <div
             aria-hidden
