@@ -145,10 +145,34 @@ async function geminiCompletion(params: {
 class GeminiHttpError extends Error {
   constructor(
     public status: number,
-    message: string
+    message: string,
+    /** Google's error status, e.g. "UNAUTHENTICATED" or "NOT_FOUND". */
+    public reason = ""
   ) {
     super(message);
   }
+}
+
+/**
+ * A short, safe label for what went wrong, e.g. "gemini_401_UNAUTHENTICATED",
+ * "network" or "timeout". Returned to the browser so failures can be read in
+ * DevTools; it never contains the API key or the provider's full message.
+ */
+export function agentErrorCode(err: unknown): string {
+  if (err instanceof AgentConfigError) return "not_configured";
+  if (err instanceof GeminiHttpError) return `gemini_${err.status}${err.reason ? `_${err.reason}` : ""}`;
+  if (err instanceof Error) {
+    if (err.name === "AbortError") return "timeout";
+    const m = /LLM request failed \((\d+)\)/.exec(err.message);
+    if (m) return `openai_${m[1]}`;
+    // fetch() itself failed: DNS, firewall or no outbound internet on the server.
+    if (err.name === "TypeError" && /fetch failed/i.test(err.message)) {
+      const cause = (err as Error & { cause?: { code?: string } }).cause?.code;
+      return `network${cause ? `_${cause}` : ""}`;
+    }
+    return `internal_${err.name}`;
+  }
+  return "unknown";
 }
 
 async function geminiRequest(params: {
@@ -231,9 +255,16 @@ async function geminiRequest(params: {
     );
     if (!res.ok) {
       const text = await res.text().catch(() => "");
+      let reason = "";
+      try {
+        reason = String((JSON.parse(text) as { error?: { status?: string } }).error?.status ?? "");
+      } catch {
+        /* not JSON */
+      }
       throw new GeminiHttpError(
         res.status,
-        `Gemini request failed (${res.status}, model ${params.model}): ${text.slice(0, 400)}`
+        `Gemini request failed (${res.status}, model ${params.model}): ${text.slice(0, 400)}`,
+        reason.replace(/[^A-Z_]/g, "")
       );
     }
     const data = (await res.json()) as {

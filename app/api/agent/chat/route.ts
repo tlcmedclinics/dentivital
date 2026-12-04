@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSessionFromRequest } from "@/lib/auth";
-import { AgentConfigError, agentConfig } from "@/lib/agent/llm";
+import { AgentConfigError, agentConfig, agentErrorCode } from "@/lib/agent/llm";
 import { logTurn, runAgent } from "@/lib/agent/run";
 
 /**
@@ -92,6 +92,10 @@ export async function POST(req: NextRequest) {
       "Sorry, I'm having a technical problem right now. You can try again in a moment or use our contact page." +
       (session?.role === "admin" ? `\n\n[Admin only] ${detail.slice(0, 500)}` : "");
     await logTurn({ conversationId, session, userMessage: last.content, reply, toolsUsed: [], failed: true });
-    return NextResponse.json({ reply, ui: { products: [], cartSuggestions: [], ticketCreated: false } });
+    return NextResponse.json({
+      reply,
+      ui: { products: [], cartSuggestions: [], ticketCreated: false },
+      errorCode: agentErrorCode(err),
+    });
   }
 }
