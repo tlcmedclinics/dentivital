@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import ShippingRate from "@/models/ShippingRate";
 import { forbidden, getAdminFromRequest } from "@/lib/auth";
 import { DEFAULT_SHIPPING_RATES } from "@/lib/pricing";
+import { refreshCache } from "@/lib/cache-tags";
 
 export async function GET(req: NextRequest) {
   try {
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const rate = await ShippingRate.create(parsed.data);
+    refreshCache("shipping");
     return NextResponse.json({ rate: JSON.parse(JSON.stringify(rate)) }, { status: 201 });
   } catch (err) {
     console.error("[shipping:POST]", err);

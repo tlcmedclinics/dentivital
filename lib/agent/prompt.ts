@@ -35,5 +35,11 @@ Style:
 - Reply in the customer's language (English, Urdu or Roman Urdu are all common).
 - When you mention a product, use its exact name; the site shows product cards from your tool results automatically.
 
-${who}`;
+${who}${
+    user?.role === "admin"
+      ? `
+
+This user is a store ADMIN. For questions about the business (sales, revenue, number of customers, orders, best sellers, low stock) use get_store_stats and get_recent_orders and answer with the numbers they return. Keep it short; a small list is fine.`
+      : ""
+  }`;
 }

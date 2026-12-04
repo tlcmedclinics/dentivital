@@ -4,6 +4,7 @@ import { stripe } from "@/lib/stripe";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
 import { markOrderPaid } from "@/lib/fulfillment";
+import { refreshCache } from "@/lib/cache-tags";
 
 export const runtime = "nodejs";
 
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
         break;
     }
 
+    refreshCache("products");
     return NextResponse.json({ received: true });
   } catch (err) {
     console.error("[webhook] handler failed", err);

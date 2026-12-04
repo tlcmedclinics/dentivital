@@ -40,7 +40,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group flex h-full flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-dv-line transition-shadow duration-500 group-hover:shadow-float">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white sm:rounded-[1.75rem] ring-1 ring-dv-line transition-shadow duration-500 group-hover:shadow-float">
         <Link href={`/products/${product.slug}`} className="absolute inset-0" aria-label={product.name}>
           {primary ? (
             <>
@@ -49,7 +49,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 300px"
-                className={`object-contain p-6 transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] ${
+                className={`object-contain p-3 transition-all sm:p-6 duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] ${
                   secondary ? "group-hover:opacity-0" : ""
                 }`}
               />
@@ -71,7 +71,7 @@ export default function ProductCard({ product }: { product: Product }) {
           )}
         </Link>
 
-        <div className="pointer-events-none absolute left-4 top-4 flex flex-col gap-1.5">
+        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col gap-1.5 sm:left-4 sm:top-4">
           {onSale && (
             <span className="rounded-full bg-dv-plum-500 px-3 py-1 text-xs font-semibold text-white">
               Save {savings}%
@@ -93,23 +93,23 @@ export default function ProductCard({ product }: { product: Product }) {
         <button
           onClick={handleAdd}
           disabled={soldOut}
-          className="absolute inset-x-4 bottom-4 flex items-center justify-center gap-2 rounded-full bg-dv-teal-900 py-3 text-sm font-semibold text-white shadow-lift transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-dv-plum-500 disabled:cursor-not-allowed disabled:bg-dv-ink/40 [@media(hover:hover)]:translate-y-[140%] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100"
+          className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1.5 rounded-full bg-dv-teal-900 py-2.5 text-xs font-semibold sm:inset-x-4 sm:bottom-4 sm:gap-2 sm:py-3 sm:text-sm text-white shadow-lift transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-dv-plum-500 disabled:cursor-not-allowed disabled:bg-dv-ink/40 [@media(hover:hover)]:translate-y-[140%] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100"
         >
           {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {soldOut ? "Sold out" : added ? "Added to cart" : "Add to cart"}
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pt-5">
-        <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-1 flex-col px-1 pt-3 sm:pt-5">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <Link
             href={`/products/${product.slug}`}
-            className="font-display text-lg leading-tight text-dv-teal-900 transition-colors hover:text-dv-plum-500"
+            className="font-display text-[15px] leading-tight text-dv-teal-900 sm:text-lg transition-colors hover:text-dv-plum-500"
           >
             {product.name}
           </Link>
-          <div className="shrink-0 text-right">
-            <span className="block text-base font-semibold text-dv-teal-900">{money(product.price)}</span>
+          <div className="shrink-0 sm:text-right">
+            <span className="block text-sm font-semibold text-dv-teal-900 sm:text-base">{money(product.price)}</span>
             {onSale && (
               <span className="block text-xs text-dv-ink-soft line-through">
                 {money(product.compareAtPrice!)}
@@ -121,7 +121,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <Rating value={product.rating} count={product.reviewCount} className="mt-2" />
 
         {product.shortDescription && (
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-dv-ink-soft">
+          <p className="mt-2 hidden text-sm leading-relaxed text-dv-ink-soft sm:line-clamp-2">
             {product.shortDescription}
           </p>
         )}

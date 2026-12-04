@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 // Fonts are bundled from npm (self-hosted), so the build never has to reach
-// Google Fonts. Bodoni Moda for headings, Manrope for everything else.
-import "@fontsource-variable/bodoni-moda/opsz.css";
-import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+// Google Fonts. Outfit for headings, Manrope for everything else.
+import "@fontsource-variable/outfit";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 import Providers from "@/components/layout/Providers";

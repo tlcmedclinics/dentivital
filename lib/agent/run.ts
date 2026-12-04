@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { chatCompletion, type ChatMessage } from "@/lib/agent/llm";
 import { systemPrompt } from "@/lib/agent/prompt";
-import { runTool, toolSchemas, type AgentUI } from "@/lib/agent/tools";
+import { runTool, toolSchemasFor, type AgentUI } from "@/lib/agent/tools";
 import AgentConversationModel from "@/models/AgentConversation";
 import type { SessionUser } from "@/types";
 
@@ -35,7 +35,7 @@ export async function runAgent(params: {
     ...params.history.map((t) => ({ role: t.role, content: t.content }) as ChatMessage),
   ];
 
-  const deadline = Date.now() + 40_000;
+  const deadline = Date.now() + 50_000;
 
   for (let step = 0; step < MAX_STEPS; step++) {
     if (Date.now() > deadline) {
@@ -43,7 +43,10 @@ export async function runAgent(params: {
       err.name = "AbortError";
       throw err;
     }
-    const { content, toolCalls, geminiParts } = await chatCompletion({ messages, tools: toolSchemas });
+    const { content, toolCalls, geminiParts } = await chatCompletion({
+      messages,
+      tools: toolSchemasFor(params.session),
+    });
 
     if (!toolCalls.length) {
       return {

@@ -249,7 +249,11 @@ async function geminiRequest(params: {
   });
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
+  // The fallback is the last attempt, so it gets more time.
+  const timer = setTimeout(
+    () => controller.abort(),
+    params.model === GEMINI_FALLBACK_MODEL ? 25_000 : 15_000
+  );
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,

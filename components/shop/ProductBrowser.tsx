@@ -72,13 +72,13 @@ export default function ProductBrowser({ products }: { products: Product[] }) {
           />
         </div>
 
-        <div className="flex gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex">
           {categories.length > 2 && (
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter by category"
-              className="dv-input w-auto cursor-pointer capitalize"
+              className="dv-input w-full min-w-0 cursor-pointer capitalize sm:w-auto"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -88,13 +88,13 @@ export default function ProductBrowser({ products }: { products: Product[] }) {
             </select>
           )}
 
-          <div className="relative">
+          <div className="relative min-w-0">
             <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-dv-ink-soft" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label="Sort products"
-              className="dv-input w-auto cursor-pointer pl-10"
+              className="dv-input w-full min-w-0 cursor-pointer pl-10 sm:w-auto"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -111,7 +111,7 @@ export default function ProductBrowser({ products }: { products: Product[] }) {
       </p>
 
       {visible.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((product) => (
             <ProductCard key={product._id} product={product} />
           ))}

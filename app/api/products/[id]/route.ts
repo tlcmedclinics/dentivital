@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
 import { forbidden, getAdminFromRequest } from "@/lib/auth";
 import { slugify } from "@/lib/format";
+import { refreshCache } from "@/lib/cache-tags";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -70,6 +71,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
     const product = await Product.findByIdAndUpdate(id, update, { new: true }).lean();
     if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    refreshCache("products");
     return NextResponse.json({ product: JSON.parse(JSON.stringify(product)) });
   } catch (err) {
     console.error("[products/:id:PUT]", err);
@@ -85,6 +87,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     await connectDB();
     const deleted = await Product.findByIdAndDelete(id);
     if (!deleted) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    refreshCache("products");
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("[products/:id:DELETE]", err);

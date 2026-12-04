@@ -171,7 +171,7 @@ export default async function ProductPage({ params }: Props) {
       {related.length > 0 && (
         <section className="dv-container py-16">
           <h2 className="mb-8 font-display text-2xl text-dv-teal-900">You may also like</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item._id} product={item} />
             ))}

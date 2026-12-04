@@ -1,4 +1,6 @@
+import { unstable_cache } from "next/cache";
 import { connectDB } from "@/lib/db";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import BlogModel from "@/models/Blog";
 import CouponModel from "@/models/Coupon";
 import FaqModel from "@/models/Faq";
@@ -45,14 +47,109 @@ async function safe<T>(run: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
+/**
+ * Storefront data is cached on the server so pages don't wait for MongoDB on
+ * every visit. Admin changes clear the cache right away (see lib/cache-tags.ts
+ * and the product/shipping API routes); otherwise it refreshes on its own.
+ * Products refresh every minute so stock levels stay close to live; checkout
+ * always re-checks stock against the database.
+ *
+ * Errors are thrown inside the cached function, so a failed query is never
+ * cached; safe() turns it into the empty fallback for that one request.
+ */
+function cached<A extends unknown[], T>(
+  key: string,
+  tags: string[],
+  revalidate: number,
+  fn: (...args: A) => Promise<T>
+) {
+  return unstable_cache(
+    async (...args: A) => {
+      await connectDB();
+      return fn(...args);
+    },
+    [key],
+    { tags, revalidate }
+  );
+}
+
+const cachedProductList = cached(
+  "products:list",
+  [CACHE_TAGS.products],
+  60,
+  async (includeInactive: boolean) => {
+    const filter = includeInactive ? {} : { active: { $ne: false } };
+    const docs = await ProductModel.find(filter).sort({ createdAt: -1 }).lean();
+    return plain<Product[]>(docs);
+  }
+);
+
+const cachedProductBySlug = cached(
+  "products:by-slug",
+  [CACHE_TAGS.products],
+  60,
+  async (slug: string) => {
+    const doc = await ProductModel.findOne({ slug }).lean();
+    return doc ? plain<Product>(doc) : null;
+  }
+);
+
+const cachedRelatedProducts = cached(
+  "products:related",
+  [CACHE_TAGS.products],
+  60,
+  async (id: string, category: string, limit: number) => {
+    const docs = await ProductModel.find({
+      _id: { $ne: id },
+      active: { $ne: false },
+      category,
+    })
+      .limit(limit)
+      .lean();
+    if (docs.length >= limit) return plain<Product[]>(docs);
+    const filler = await ProductModel.find({
+      _id: { $nin: [id, ...docs.map((d) => d._id)] },
+      active: { $ne: false },
+    })
+      .limit(limit - docs.length)
+      .lean();
+    return plain<Product[]>([...docs, ...filler]);
+  }
+);
+
+const cachedTestimonials = cached("content:testimonials", [CACHE_TAGS.content], 600, async (limit: number) =>
+  plain<Testimonial[]>(await TestimonialModel.find().limit(limit).lean())
+);
+
+const cachedFaqs = cached("content:faqs", [CACHE_TAGS.content], 600, async () =>
+  plain<Faq[]>(await FaqModel.find().sort({ order: 1 }).lean())
+);
+
+const cachedBlogList = cached("content:blogs", [CACHE_TAGS.content], 600, async () =>
+  plain<Blog[]>(await BlogModel.find({ published: { $ne: false } }).sort({ createdAt: -1 }).lean())
+);
+
+const cachedBlogBySlug = cached("content:blog-by-slug", [CACHE_TAGS.content], 600, async (slug: string) => {
+  const doc = await BlogModel.findOne({ slug }).lean();
+  return doc ? plain<Blog>(doc) : null;
+});
+
+const cachedShippingRates = cached(
+  "shipping:rates",
+  [CACHE_TAGS.shipping],
+  300,
+  async (includeInactive: boolean) => {
+    const filter = includeInactive ? {} : { active: { $ne: false } };
+    return plain<ShippingRate[]>(
+      await ShippingRateModel.find(filter).sort({ sortOrder: 1, price: 1 }).lean()
+    );
+  }
+);
+
 /* -------------------------------------------------------------- products -- */
 
 export function getProducts(options?: { includeInactive?: boolean }): Promise<Product[]> {
-  return safe(async () => {
-    const filter = options?.includeInactive ? {} : { active: { $ne: false } };
-    const docs = await ProductModel.find(filter).sort({ createdAt: -1 }).lean();
-    return plain<Product[]>(docs);
-  }, []);
+  return safe(() => cachedProductList(Boolean(options?.includeInactive)), []);
 }
 
 export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
@@ -62,72 +159,35 @@ export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
 }
 
 export function getProductBySlug(slug: string): Promise<Product | null> {
-  return safe(async () => {
-    const doc = await ProductModel.findOne({ slug: slug.toLowerCase() }).lean();
-    return doc ? plain<Product>(doc) : null;
-  }, null);
+  return safe(() => cachedProductBySlug(slug.toLowerCase()), null);
 }
 
 export function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
-  return safe(async () => {
-    const docs = await ProductModel.find({
-      _id: { $ne: product._id },
-      active: { $ne: false },
-      category: product.category,
-    })
-      .limit(limit)
-      .lean();
-    if (docs.length >= limit) return plain<Product[]>(docs);
-    const filler = await ProductModel.find({
-      _id: { $nin: [product._id, ...docs.map((d) => d._id)] },
-      active: { $ne: false },
-    })
-      .limit(limit - docs.length)
-      .lean();
-    return plain<Product[]>([...docs, ...filler]);
-  }, []);
+  return safe(() => cachedRelatedProducts(String(product._id), product.category, limit), []);
 }
 
 /* --------------------------------------------------------------- content -- */
 
 export function getTestimonials(limit = 6): Promise<Testimonial[]> {
-  return safe(async () => {
-    const docs = await TestimonialModel.find().limit(limit).lean();
-    return plain<Testimonial[]>(docs);
-  }, []);
+  return safe(() => cachedTestimonials(limit), []);
 }
 
 export function getFaqs(): Promise<Faq[]> {
-  return safe(async () => {
-    const docs = await FaqModel.find().sort({ order: 1 }).lean();
-    return plain<Faq[]>(docs);
-  }, []);
+  return safe(() => cachedFaqs(), []);
 }
 
 export function getBlogs(): Promise<Blog[]> {
-  return safe(async () => {
-    const docs = await BlogModel.find({ published: { $ne: false } })
-      .sort({ createdAt: -1 })
-      .lean();
-    return plain<Blog[]>(docs);
-  }, []);
+  return safe(() => cachedBlogList(), []);
 }
 
 export function getBlogBySlug(slug: string): Promise<Blog | null> {
-  return safe(async () => {
-    const doc = await BlogModel.findOne({ slug: slug.toLowerCase() }).lean();
-    return doc ? plain<Blog>(doc) : null;
-  }, null);
+  return safe(() => cachedBlogBySlug(slug.toLowerCase()), null);
 }
 
 /* ------------------------------------------------------- shipping/coupons -- */
 
 export function getShippingRates(options?: { includeInactive?: boolean }): Promise<ShippingRate[]> {
-  return safe(async () => {
-    const filter = options?.includeInactive ? {} : { active: { $ne: false } };
-    const docs = await ShippingRateModel.find(filter).sort({ sortOrder: 1, price: 1 }).lean();
-    return plain<ShippingRate[]>(docs);
-  }, []);
+  return safe(() => cachedShippingRates(Boolean(options?.includeInactive)), []);
 }
 
 export function getCoupons(): Promise<Coupon[]> {

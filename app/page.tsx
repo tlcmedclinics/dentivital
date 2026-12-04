@@ -98,7 +98,7 @@ export default async function Home() {
         </div>
 
         {featured.length > 0 ? (
-          <Stagger className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
             {featured.map((product) => (
               <StaggerItem key={product._id} className="h-full">
                 <ProductCard product={product} />
@@ -210,7 +210,7 @@ export default async function Home() {
           </FadeIn>
         </div>
 
-        <Stagger className="mt-16 grid gap-y-14 sm:grid-cols-2 lg:grid-cols-4" gap={0.12}>
+        <Stagger className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-16 sm:gap-x-0 sm:gap-y-14 lg:grid-cols-4" gap={0.12}>
           {INGREDIENTS.map((ingredient, i) => (
             <StaggerItem
               key={ingredient.name}
@@ -218,7 +218,7 @@ export default async function Home() {
                 i % 2 === 1 ? "sm:border-l sm:border-dv-line lg:border-l" : ""
               }`}
             >
-              <div className="relative h-28 w-28 overflow-hidden rounded-full bg-white shadow-soft ring-1 ring-dv-line transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105">
+              <div className="relative h-20 w-20 overflow-hidden rounded-full sm:h-28 sm:w-28 bg-white shadow-soft ring-1 ring-dv-line transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105">
                 <Image
                   src={ingredient.img}
                   alt={ingredient.name}
@@ -227,9 +227,9 @@ export default async function Home() {
                   className="object-cover"
                 />
               </div>
-              <p className="mt-7 text-sm font-semibold text-dv-plum-500">{ingredient.role}</p>
-              <h3 className="mt-1 font-display text-2xl text-dv-teal-900">{ingredient.name}</h3>
-              <ul className="mt-4 space-y-1.5 text-sm text-dv-ink-soft">
+              <p className="mt-5 text-xs font-semibold text-dv-plum-500 sm:mt-7 sm:text-sm">{ingredient.role}</p>
+              <h3 className="mt-1 font-display text-xl text-dv-teal-900 sm:text-2xl">{ingredient.name}</h3>
+              <ul className="mt-3 space-y-1 text-[13px] leading-snug text-dv-ink-soft sm:mt-4 sm:space-y-1.5 sm:text-sm">
                 {ingredient.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
@@ -332,7 +332,7 @@ export default async function Home() {
               </p>
             </FadeIn>
 
-            <Parallax className="relative mt-10 aspect-[4/3] w-full max-w-sm" distance={30}>
+            <Parallax className="relative mt-10 hidden aspect-[4/3] w-full max-w-sm md:block" distance={30}>
               <Image
                 src={SOCIAL_PROOF.packshot}
                 alt="Dentivital whitening strips pack with coconut"

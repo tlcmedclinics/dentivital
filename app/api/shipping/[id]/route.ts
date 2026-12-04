@@ -3,6 +3,7 @@ import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import ShippingRate from "@/models/ShippingRate";
 import { forbidden, getAdminFromRequest } from "@/lib/auth";
+import { refreshCache } from "@/lib/cache-tags";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -33,6 +34,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     await connectDB();
     const rate = await ShippingRate.findByIdAndUpdate(id, parsed.data, { new: true }).lean();
     if (!rate) return NextResponse.json({ error: "Shipping rate not found." }, { status: 404 });
+    refreshCache("shipping");
     return NextResponse.json({ rate: JSON.parse(JSON.stringify(rate)) });
   } catch (err) {
     console.error("[shipping/:id:PUT]", err);
@@ -48,6 +50,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     await connectDB();
     const deleted = await ShippingRate.findByIdAndDelete(id);
     if (!deleted) return NextResponse.json({ error: "Shipping rate not found." }, { status: 404 });
+    refreshCache("shipping");
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("[shipping/:id:DELETE]", err);

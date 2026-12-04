@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import Product from "@/models/Product";
 import { getAdminFromRequest, forbidden } from "@/lib/auth";
 import { slugify } from "@/lib/format";
+import { refreshCache } from "@/lib/cache-tags";
 
 export async function GET(req: NextRequest) {
   try {
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
     }
 
     const product = await Product.create({ ...parsed.data, slug });
+    refreshCache("products");
     return NextResponse.json({ product: JSON.parse(JSON.stringify(product)) }, { status: 201 });
   } catch (err) {
     console.error("[products:POST]", err);

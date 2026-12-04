@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
+import { getDashboardStats } from "@/lib/data";
 import { money } from "@/lib/format";
 import FaqModel from "@/models/Faq";
 import KnowledgeDocModel from "@/models/KnowledgeDoc";
@@ -528,6 +529,83 @@ const create_support_ticket: ToolDef = {
   },
 };
 
+/* ------------------------------------------------------ admin-only tools -- */
+// Only offered to the model when the signed-in user is an admin, and each one
+// checks the role again, so a customer can never reach store-wide data.
+
+const get_store_stats: ToolDef = {
+  schema: {
+    type: "function",
+    function: {
+      name: "get_store_stats",
+      description:
+        "ADMIN ONLY. Store overview: total revenue, paid and pending orders, number of customers and products, low-stock count, average order value, best-selling products with units sold, and revenue for the last 14 days.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  async run(_raw, ctx) {
+    if (ctx.session?.role !== "admin") return { error: "admin_only" };
+    const s = await getDashboardStats();
+    return {
+      revenueLabel: money(s.revenue),
+      paidOrders: s.paidOrders,
+      pendingOrders: s.pendingOrders,
+      ordersCounted: s.orders,
+      customers: s.customers,
+      products: s.products,
+      lowStockProducts: s.lowStock,
+      averageOrderValueLabel: money(s.averageOrderValue),
+      topProducts: s.topProducts.map((p) => ({
+        name: p.name,
+        unitsSold: p.quantity,
+        revenueLabel: money(p.revenue),
+      })),
+      last14DaysRevenueLabel: money(s.revenueByDay.reduce((sum, d) => sum + d.total, 0)),
+      note: "Revenue counts paid orders only (up to the latest 500).",
+    };
+  },
+};
+
+const recentOrdersArgs = z.object({
+  limit: z.number().int().min(1).max(20).optional().default(10),
+});
+
+const get_recent_orders: ToolDef = {
+  schema: {
+    type: "function",
+    function: {
+      name: "get_recent_orders",
+      description:
+        "ADMIN ONLY. The most recent paid orders with order number, customer name, items, total, status and date.",
+      parameters: {
+        type: "object",
+        properties: { limit: { type: "integer", minimum: 1, maximum: 20 } },
+      },
+    },
+  },
+  async run(raw, ctx) {
+    if (ctx.session?.role !== "admin") return { error: "admin_only" };
+    const parsed = recentOrdersArgs.safeParse(raw ?? {});
+    if (!parsed.success) return bad(parsed.error);
+    await connectDB();
+    const orders = (await OrderModel.find({ paymentStatus: { $ne: "unpaid" } })
+      .sort({ createdAt: -1 })
+      .limit(parsed.data.limit)
+      .lean()) as unknown as (OrderLean & { customerName?: string })[];
+    return {
+      orders: orders.map((o) => ({
+        orderNumber: o.orderNumber,
+        customer: o.customerName || o.email,
+        items: o.items.map((i) => `${i.quantity} × ${i.name}`),
+        totalLabel: money(o.total),
+        status: o.status,
+        paymentStatus: o.paymentStatus,
+        placedAt: o.createdAt,
+      })),
+    };
+  },
+};
+
 /* --------------------------------------------------------------- registry -- */
 
 const TOOLS: ToolDef[] = [
@@ -541,10 +619,19 @@ const TOOLS: ToolDef[] = [
   create_support_ticket,
 ];
 
-export const toolSchemas: ToolSchema[] = TOOLS.map((t) => t.schema);
+const ADMIN_TOOLS: ToolDef[] = [get_store_stats, get_recent_orders];
+
+function toolsFor(session: SessionUser | null): ToolDef[] {
+  return session?.role === "admin" ? [...TOOLS, ...ADMIN_TOOLS] : TOOLS;
+}
+
+/** The tool list the model is offered; admins get the store-wide tools too. */
+export function toolSchemasFor(session: SessionUser | null): ToolSchema[] {
+  return toolsFor(session).map((t) => t.schema);
+}
 
 export async function runTool(name: string, rawArgs: string, ctx: ToolContext): Promise<unknown> {
-  const tool = TOOLS.find((t) => t.schema.function.name === name);
+  const tool = toolsFor(ctx.session).find((t) => t.schema.function.name === name);
   if (!tool) return { error: `Unknown tool ${name}` };
   let args: unknown = {};
   try {
