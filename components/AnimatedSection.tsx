@@ -124,7 +124,13 @@ export function RevealLines({
   );
 }
 
-/** Image frame that opens like a curtain from the bottom edge. */
+/**
+ * Image frame that opens like a curtain from the bottom edge.
+ *
+ * The element that watches for "in view" is a plain wrapper with no clipping.
+ * If the clipped element watched itself, its clip (100% closed) could make the
+ * browser report it as never visible, and the curtain would never open.
+ */
 export function ClipReveal({
   children,
   className = "",
@@ -136,20 +142,27 @@ export function ClipReveal({
 }) {
   return (
     <motion.div
-      initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 1.2, delay, ease: EASE }}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.15 }}
       className={className}
     >
       <motion.div
-        initial={{ scale: 1.15 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 1.6, delay, ease: EASE }}
         className="h-full w-full"
+        variants={{
+          hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+          show: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.2, delay, ease: EASE } },
+        }}
       >
-        {children}
+        <motion.div
+          className="relative h-full w-full"
+          variants={{
+            hidden: { scale: 1.15 },
+            show: { scale: 1, transition: { duration: 1.6, delay, ease: EASE } },
+          }}
+        >
+          {children}
+        </motion.div>
       </motion.div>
     </motion.div>
   );

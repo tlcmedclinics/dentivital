@@ -43,7 +43,7 @@ export class AgentConfigError extends Error {}
 export function agentConfig() {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "";
   const baseUrl = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-  const model = process.env.AI_MODEL || "gpt-4o-mini";
+  const model = (process.env.AI_MODEL || "gpt-4o-mini").trim();
   // Google's own host → use the native Gemini API. New AI Studio keys
   // ("AQ." Auth keys) are rejected by Google's OpenAI-compatible endpoint.
   const native = /(^|\.)generativelanguage\.googleapis\.com$/.test(safeHost(baseUrl));
@@ -119,7 +119,39 @@ type GeminiPart = {
   functionResponse?: { name: string; response: Record<string, unknown>; id?: string };
 };
 
+/** Used when the configured model doesn't exist for this key (HTTP 404). */
+const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+
 async function geminiCompletion(params: {
+  messages: ChatMessage[];
+  tools?: ToolSchema[];
+  temperature?: number;
+  apiKey: string;
+  model: string;
+}): Promise<LLMResult> {
+  try {
+    return await geminiRequest(params);
+  } catch (err) {
+    // Older model names (e.g. gemini-2.5-flash) return 404 for new AI Studio
+    // keys. Try the current model once before giving up.
+    if (err instanceof GeminiHttpError && err.status === 404 && params.model !== GEMINI_FALLBACK_MODEL) {
+      console.warn(`[agent] Gemini model "${params.model}" not found, retrying with ${GEMINI_FALLBACK_MODEL}`);
+      return geminiRequest({ ...params, model: GEMINI_FALLBACK_MODEL });
+    }
+    throw err;
+  }
+}
+
+class GeminiHttpError extends Error {
+  constructor(
+    public status: number,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+async function geminiRequest(params: {
   messages: ChatMessage[];
   tools?: ToolSchema[];
   temperature?: number;
@@ -188,14 +220,21 @@ async function geminiCompletion(params: {
           ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
           contents,
           ...(functionDeclarations.length ? { tools: [{ functionDeclarations }] } : {}),
-          generationConfig: { temperature: params.temperature ?? 0.3 },
+          // Gemini 3 models are tuned for their default temperature; lowering
+          // it can make them loop, so only older models get our value.
+          ...(params.model.startsWith("gemini-3")
+            ? {}
+            : { generationConfig: { temperature: params.temperature ?? 0.3 } }),
         }),
         signal: controller.signal,
       }
     );
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new Error(`Gemini request failed (${res.status}): ${text.slice(0, 400)}`);
+      throw new GeminiHttpError(
+        res.status,
+        `Gemini request failed (${res.status}, model ${params.model}): ${text.slice(0, 400)}`
+      );
     }
     const data = (await res.json()) as {
       candidates?: { content?: { parts?: GeminiPart[] }; finishReason?: string }[];
