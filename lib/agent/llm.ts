@@ -129,8 +129,11 @@ type GeminiPart = {
   functionResponse?: { name: string; response: Record<string, unknown>; id?: string };
 };
 
-/** Used when the configured model doesn't exist for this key (HTTP 404). */
-const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
+/**
+ * Used when the configured model is missing (404), overloaded (503/429) or
+ * too slow. gemini-3.5-flash-lite answered in under a second in testing.
+ */
+const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 
 async function geminiCompletion(params: {
   messages: ChatMessage[];
@@ -142,10 +145,13 @@ async function geminiCompletion(params: {
   try {
     return await geminiRequest(params);
   } catch (err) {
-    // Older model names (e.g. gemini-2.5-flash) return 404 for new AI Studio
-    // keys. Try the current model once before giving up.
-    if (err instanceof GeminiHttpError && err.status === 404 && params.model !== GEMINI_FALLBACK_MODEL) {
-      console.warn(`[agent] Gemini model "${params.model}" not found, retrying with ${GEMINI_FALLBACK_MODEL}`);
+    // Older names (e.g. gemini-2.5-flash) return 404 for new AI Studio keys,
+    // and bigger models can be overloaded or slow. Try the fallback once.
+    const retryable =
+      (err instanceof GeminiHttpError && [404, 429, 503].includes(err.status)) ||
+      (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError"));
+    if (retryable && params.model !== GEMINI_FALLBACK_MODEL) {
+      console.warn(`[agent] Gemini model "${params.model}" failed, retrying with ${GEMINI_FALLBACK_MODEL}`);
       return geminiRequest({ ...params, model: GEMINI_FALLBACK_MODEL });
     }
     throw err;
@@ -243,7 +249,7 @@ async function geminiRequest(params: {
   });
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
+  const timer = setTimeout(() => controller.abort(), 15_000);
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,
