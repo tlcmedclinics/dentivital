@@ -20,7 +20,13 @@ export type ToolCall = {
 
 export type ChatMessage =
   | { role: "system" | "user"; content: string }
-  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
+  | {
+      role: "assistant";
+      content: string | null;
+      tool_calls?: ToolCall[];
+      /** Gemini only: the model's raw parts (incl. thought signatures), sent back as-is. */
+      geminiParts?: unknown[];
+    }
   | { role: "tool"; tool_call_id: string; content: string };
 
 export type ToolSchema = {
@@ -38,16 +44,30 @@ export function agentConfig() {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "";
   const baseUrl = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
   const model = process.env.AI_MODEL || "gpt-4o-mini";
-  return { apiKey, baseUrl, model, enabled: Boolean(apiKey) };
+  // Google's own host → use the native Gemini API. New AI Studio keys
+  // ("AQ." Auth keys) are rejected by Google's OpenAI-compatible endpoint.
+  const native = /(^|\.)generativelanguage\.googleapis\.com$/.test(safeHost(baseUrl));
+  return { apiKey, baseUrl, model, enabled: Boolean(apiKey), provider: native ? "gemini" : "openai" };
 }
+
+function safeHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+export type LLMResult = { content: string | null; toolCalls: ToolCall[]; geminiParts?: unknown[] };
 
 export async function chatCompletion(params: {
   messages: ChatMessage[];
   tools?: ToolSchema[];
   temperature?: number;
-}): Promise<{ content: string | null; toolCalls: ToolCall[] }> {
-  const { apiKey, baseUrl, model } = agentConfig();
+}): Promise<LLMResult> {
+  const { apiKey, baseUrl, model, provider } = agentConfig();
   if (!apiKey) throw new AgentConfigError("AI_API_KEY is not set.");
+  if (provider === "gemini") return geminiCompletion({ ...params, apiKey, model });
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30_000);
@@ -61,7 +81,10 @@ export async function chatCompletion(params: {
       },
       body: JSON.stringify({
         model,
-        messages: params.messages,
+        // Strip our internal field before sending.
+        messages: params.messages.map((m) =>
+          m.role === "assistant" ? { role: m.role, content: m.content, tool_calls: m.tool_calls } : m
+        ),
         tools: params.tools?.length ? params.tools : undefined,
         tool_choice: params.tools?.length ? "auto" : undefined,
         temperature: params.temperature ?? 0.3,
@@ -84,5 +107,127 @@ export async function chatCompletion(params: {
     };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/* ------------------------------------------------------- native Gemini -- */
+
+type GeminiPart = {
+  text?: string;
+  thought?: boolean;
+  functionCall?: { name: string; args?: Record<string, unknown>; id?: string };
+  functionResponse?: { name: string; response: Record<string, unknown>; id?: string };
+};
+
+async function geminiCompletion(params: {
+  messages: ChatMessage[];
+  tools?: ToolSchema[];
+  temperature?: number;
+  apiKey: string;
+  model: string;
+}): Promise<LLMResult> {
+  const system = params.messages
+    .filter((m): m is { role: "system"; content: string } => m.role === "system")
+    .map((m) => m.content)
+    .join("\n\n");
+
+  // tool_call_id → function name, so tool results can be labelled.
+  const callNames = new Map<string, string>();
+  const contents: { role: "user" | "model"; parts: GeminiPart[] }[] = [];
+
+  const push = (role: "user" | "model", parts: GeminiPart[]) => {
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts.push(...parts);
+    else contents.push({ role, parts });
+  };
+
+  for (const m of params.messages) {
+    if (m.role === "system") continue;
+    if (m.role === "user") push("user", [{ text: m.content }]);
+    else if (m.role === "assistant") {
+      for (const c of m.tool_calls ?? []) callNames.set(c.id, c.function.name);
+      if (m.geminiParts?.length) push("model", m.geminiParts as GeminiPart[]);
+      else {
+        const parts: GeminiPart[] = [];
+        if (m.content) parts.push({ text: m.content });
+        for (const c of m.tool_calls ?? []) {
+          parts.push({ functionCall: { name: c.function.name, args: safeJson(c.function.arguments) } });
+        }
+        if (parts.length) push("model", parts);
+      }
+    } else if (m.role === "tool") {
+      const parsed = safeJson(m.content);
+      push("user", [
+        {
+          functionResponse: {
+            name: callNames.get(m.tool_call_id) ?? "tool",
+            response: { result: parsed },
+          },
+        },
+      ]);
+    }
+  }
+
+  const functionDeclarations = (params.tools ?? []).map((t) => {
+    const props = (t.function.parameters as { properties?: Record<string, unknown> }).properties;
+    // Gemini rejects an OBJECT schema with no properties — omit it instead.
+    return props && Object.keys(props).length
+      ? { name: t.function.name, description: t.function.description, parameters: t.function.parameters }
+      : { name: t.function.name, description: t.function.description };
+  });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45_000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": params.apiKey },
+        body: JSON.stringify({
+          ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+          contents,
+          ...(functionDeclarations.length ? { tools: [{ functionDeclarations }] } : {}),
+          generationConfig: { temperature: params.temperature ?? 0.3 },
+        }),
+        signal: controller.signal,
+      }
+    );
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`Gemini request failed (${res.status}): ${text.slice(0, 400)}`);
+    }
+    const data = (await res.json()) as {
+      candidates?: { content?: { parts?: GeminiPart[] }; finishReason?: string }[];
+      promptFeedback?: { blockReason?: string };
+    };
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    const text = parts
+      .filter((p) => p.text && !p.thought)
+      .map((p) => p.text)
+      .join("")
+      .trim();
+    const toolCalls: ToolCall[] = parts
+      .filter((p) => p.functionCall)
+      .map((p, i) => ({
+        id: p.functionCall!.id || `call_${Date.now()}_${i}`,
+        type: "function",
+        function: { name: p.functionCall!.name, arguments: JSON.stringify(p.functionCall!.args ?? {}) },
+      }));
+    if (!parts.length && data.promptFeedback?.blockReason) {
+      return { content: "Sorry, I can't help with that message.", toolCalls: [] };
+    }
+    return { content: text || null, toolCalls, geminiParts: parts };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function safeJson(value: string): Record<string, unknown> {
+  try {
+    const v = JSON.parse(value);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : { value: v };
+  } catch {
+    return {};
   }
 }

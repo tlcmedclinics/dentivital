@@ -87,8 +87,10 @@ export async function POST(req: NextRequest) {
       );
     }
     console.error("[agent:chat]", err);
+    const detail = err instanceof Error ? err.message : String(err);
     const reply =
-      "Sorry, I'm having a technical problem right now. You can try again in a moment or use our contact page.";
+      "Sorry, I'm having a technical problem right now. You can try again in a moment or use our contact page." +
+      (session?.role === "admin" ? `\n\n[Admin only] ${detail.slice(0, 500)}` : "");
     await logTurn({ conversationId, session, userMessage: last.content, reply, toolsUsed: [], failed: true });
     return NextResponse.json({ reply, ui: { products: [], cartSuggestions: [], ticketCreated: false } });
   }

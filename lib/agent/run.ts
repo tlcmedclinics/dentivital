@@ -36,7 +36,7 @@ export async function runAgent(params: {
   ];
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    const { content, toolCalls } = await chatCompletion({ messages, tools: toolSchemas });
+    const { content, toolCalls, geminiParts } = await chatCompletion({ messages, tools: toolSchemas });
 
     if (!toolCalls.length) {
       return {
@@ -46,7 +46,7 @@ export async function runAgent(params: {
       };
     }
 
-    messages.push({ role: "assistant", content: content ?? null, tool_calls: toolCalls });
+    messages.push({ role: "assistant", content: content ?? null, tool_calls: toolCalls, geminiParts });
 
     for (const call of toolCalls) {
       toolsUsed.push(call.function.name);
