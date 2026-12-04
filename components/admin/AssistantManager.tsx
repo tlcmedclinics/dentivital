@@ -83,7 +83,7 @@ export default function AssistantManager({
   async function remove(doc: KnowledgeRow) {
     const ok = await confirm({
       title: "Delete this document?",
-      description: `"${doc.title}" — the assistant will stop using it. This can't be undone.`,
+      description: `The assistant will stop using "${doc.title}". This can't be undone.`,
       confirmLabel: "Delete",
       tone: "danger",
     });
@@ -240,7 +240,7 @@ export default function AssistantManager({
         ) : (
           <ul className="divide-y divide-dv-line rounded-2xl border border-dv-line bg-white">
             {conversations.map((c) => {
-              const first = c.turns.find((t) => t.role === "user")?.content ?? "—";
+              const first = c.turns.find((t) => t.role === "user")?.content ?? "(no message)";
               const isOpen = openConv === c._id;
               return (
                 <li key={c._id} className="p-4">
@@ -252,8 +252,8 @@ export default function AssistantManager({
                     <div className="min-w-0">
                       <p className="line-clamp-1 font-medium text-dv-teal-900">{first}</p>
                       <p className="mt-0.5 text-xs text-dv-ink-soft">
-                        {c.email ?? "Guest"} · {Math.ceil(c.turns.length / 2)} messages · {c.toolCalls} tool
-                        calls · {formatDateTime(c.updatedAt)}
+                        {c.email ?? "Guest"}, {Math.ceil(c.turns.length / 2)} messages, {c.toolCalls} tool
+                        calls, {formatDateTime(c.updatedAt)}
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-1">

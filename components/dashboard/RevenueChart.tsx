@@ -10,13 +10,13 @@ export default function RevenueChart({ data }: { data: { date: string; total: nu
   return (
     <div className="rounded-2xl border border-dv-line bg-white p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-lg text-dv-teal-900">Revenue · last 14 days</h2>
+        <h2 className="font-display text-lg text-dv-teal-900">Revenue, last 14 days</h2>
         <p className="font-display text-lg text-dv-teal-900">{money(total)}</p>
       </div>
 
       {total === 0 ? (
         <p className="mt-6 text-sm text-dv-ink-soft">
-          No paid orders in this window yet — completed Stripe payments will appear here.
+          No paid orders in this window yet. Completed Stripe payments will appear here.
         </p>
       ) : (
         <div className="mt-6 flex h-40 items-end gap-1.5" role="img" aria-label="Daily revenue chart">

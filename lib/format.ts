@@ -16,9 +16,9 @@ export function money(amount: number, currency = CURRENCY_CODE): string {
 }
 
 export function formatDate(value: string | Date | undefined | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = typeof value === "string" ? new Date(value) : value;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "short",
@@ -27,9 +27,9 @@ export function formatDate(value: string | Date | undefined | null): string {
 }
 
 export function formatDateTime(value: string | Date | undefined | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = typeof value === "string" ? new Date(value) : value;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "short",

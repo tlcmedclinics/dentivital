@@ -157,7 +157,7 @@ export default function ShippingManager({ rates }: { rates: ShippingRate[] }) {
                 <div>
                   <dt className="text-xs text-dv-ink-soft">Free over</dt>
                   <dd className="font-medium text-dv-teal-900">
-                    {rate.freeOver !== null ? money(rate.freeOver) : "—"}
+                    {rate.freeOver !== null ? money(rate.freeOver) : "Never"}
                   </dd>
                 </div>
               </dl>

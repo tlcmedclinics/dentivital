@@ -43,9 +43,9 @@ export default async function BlogPage({ params }: Props) {
 
         <header className="mt-6">
           {blog.tags?.length > 0 && (
-            <p className="eyebrow text-dv-coral-600">{blog.tags.join(" · ")}</p>
+            <p className="eyebrow text-dv-coral-600">{blog.tags.join(", ")}</p>
           )}
-          <h1 className="mt-3 font-display text-3xl leading-tight text-dv-teal-900 sm:text-4xl">
+          <h1 className="dv-display-2 mt-3 text-dv-teal-900">
             {blog.title}
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-dv-ink-soft">

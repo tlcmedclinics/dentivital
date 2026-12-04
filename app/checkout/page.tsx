@@ -184,7 +184,7 @@ export default function CheckoutPage() {
       <header className="mt-5 mb-8">
         <p className="eyebrow text-dv-coral-600">Checkout</p>
         <h1 className="mt-2 font-display text-3xl text-dv-teal-900 sm:text-4xl">
-          Almost there — where should we send it?
+          Almost there. Where should we send it?
         </h1>
       </header>
 
@@ -341,7 +341,7 @@ export default function CheckoutPage() {
             )}
             <div className="flex justify-between">
               <dt className="text-dv-ink-soft">
-                Shipping{shippingRate ? ` · ${shippingRate.label}` : ""}
+                Shipping{shippingRate ? ` (${shippingRate.label})` : ""}
               </dt>
               <dd className="font-medium text-dv-teal-900">
                 {shippingCost === 0 ? "Free" : money(shippingCost)}

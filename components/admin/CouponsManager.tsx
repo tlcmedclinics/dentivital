@@ -163,7 +163,7 @@ export default function CouponsManager({ coupons }: { coupons: Coupon[] }) {
                           : `${money(coupon.value)} off`}
                       </td>
                       <td className="px-5 py-3.5 text-dv-ink-soft">
-                        {coupon.minSubtotal > 0 ? money(coupon.minSubtotal) : "—"}
+                        {coupon.minSubtotal > 0 ? money(coupon.minSubtotal) : "None"}
                       </td>
                       <td className="px-5 py-3.5 text-dv-ink-soft">
                         {coupon.timesRedeemed}

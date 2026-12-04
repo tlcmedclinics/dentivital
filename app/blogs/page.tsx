@@ -5,6 +5,7 @@ import { ArrowRight, Clock, Newspaper } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import { getBlogs } from "@/lib/data";
 import { formatDate } from "@/lib/format";
+import { RevealLines } from "@/components/AnimatedSection";
 
 export const metadata: Metadata = {
   title: "Dentivital Blogs",
@@ -19,10 +20,13 @@ export default async function BlogsPage() {
     <>
       <section className="border-b border-dv-line bg-gradient-to-br from-dv-mint-100 to-dv-mint-50 py-14">
         <div className="dv-container max-w-3xl">
-          <p className="eyebrow text-dv-coral-600">Dentivital Journal</p>
-          <h1 className="mt-3 font-display text-4xl text-dv-teal-900 sm:text-5xl">
-            Notes on whitening, enamel and gum health
-          </h1>
+          <p className="eyebrow text-dv-coral-600">The journal</p>
+          <RevealLines
+            as="h1"
+            inView={false}
+            lines={["Notes on whitening,", "enamel and gum health"]}
+            className="dv-display-2 mt-3 text-dv-teal-900"
+          />
           <p className="mt-4 text-sm leading-relaxed text-dv-ink-soft sm:text-base">
             Practical, dentist-reviewed guidance to help you get the most from your routine.
           </p>

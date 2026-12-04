@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
 
         <div>
           <p className="eyebrow capitalize text-dv-coral-600">{product.category}</p>
-          <h1 className="mt-3 font-display text-3xl leading-tight text-dv-teal-900 sm:text-4xl">
+          <h1 className="dv-display-3 mt-3 text-dv-teal-900 sm:text-[2.6rem]">
             {product.name}
           </h1>
 
@@ -116,7 +116,7 @@ export default async function ProductPage({ params }: Props) {
 
           {product.stock > 0 && product.stock <= 10 && (
             <p className="mt-3 text-center text-xs text-dv-warning">
-              Hurry — only {product.stock} left in stock.
+              Only {product.stock} left in stock.
             </p>
           )}
 

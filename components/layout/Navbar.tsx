@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
@@ -31,8 +32,8 @@ const LINKS = [
 
 const ANNOUNCEMENTS = [
   "Free standard shipping on orders over $50",
-  "Triple action · Zero sensitivity · Enamel restoration",
-  "Loved by 100,000+ sensitive smiles",
+  "Whitening with enamel and gum care, and zero sensitivity",
+  "Loved by more than 100,000 sensitive smiles",
 ];
 
 export default function Navbar() {
@@ -63,11 +64,14 @@ export default function Navbar() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Close the menus on navigation.
-  useEffect(() => {
+  // Close the menus on navigation (adjusting state during render, as React
+  // recommends, instead of in an effect).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setMobileOpen(false);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -100,22 +104,34 @@ export default function Navbar() {
     <header className="sticky top-0 z-50">
       {/* Rotating announcement bar */}
       <div className="bg-dv-teal-900 text-dv-mint-50">
-        <div className="dv-container flex h-9 items-center justify-center overflow-hidden">
-          <p key={announcement} className="animate-dv-fade-in text-center text-[11px] tracking-wide">
-            <Sparkles className="mr-1.5 inline h-3 w-3 text-dv-coral-500" aria-hidden />
-            {ANNOUNCEMENTS[announcement]}
-          </p>
+        <div className="dv-container relative flex h-9 items-center justify-center overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={announcement}
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="text-center text-xs font-medium tracking-wide"
+            >
+              {ANNOUNCEMENTS[announcement]}
+            </motion.p>
+          </AnimatePresence>
         </div>
       </div>
 
       <div
         className={`border-b transition-all duration-300 ${
           scrolled
-            ? "border-dv-line bg-dv-mint-50/95 shadow-soft backdrop-blur-md"
-            : "border-transparent bg-dv-mint-50/80 backdrop-blur"
+            ? "border-dv-line bg-white/85 shadow-soft backdrop-blur-xl"
+            : "border-transparent bg-white/60 backdrop-blur-md"
         }`}
       >
-        <div className="dv-container flex items-center justify-between gap-4 py-3.5">
+        <div
+          className={`dv-container flex items-center justify-between gap-4 transition-[padding] duration-500 ${
+            scrolled ? "py-2.5" : "py-4"
+          }`}
+        >
           <Link href="/" className="relative block h-9 w-[148px] shrink-0" aria-label="Dentivital home">
             <Image
               src={LOGO}
@@ -127,7 +143,7 @@ export default function Navbar() {
             />
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="isolate hidden items-center gap-1 md:flex" aria-label="Main">
             {LINKS.map((link) => {
               const active =
                 link.href === "/" ? pathname === "/" : (pathname?.startsWith(link.href) ?? false);
@@ -135,16 +151,18 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative rounded-full px-3.5 py-2 text-sm transition-colors ${
-                    active
-                      ? "text-dv-coral-600"
-                      : "text-dv-ink/75 hover:bg-dv-mint-100 hover:text-dv-teal-900"
+                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                    active ? "text-dv-teal-900" : "text-dv-ink/70 hover:text-dv-teal-900"
                   }`}
                 >
-                  {link.label}
                   {active && (
-                    <span className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-dv-coral-500" />
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-0 -z-10 rounded-full bg-dv-mint-100"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
                   )}
+                  {link.label}
                 </Link>
               );
             })}
@@ -268,20 +286,31 @@ export default function Navbar() {
         </div>
 
         {/* Mobile navigation */}
+        <AnimatePresence>
         {mobileOpen && (
-          <nav
-            className="animate-dv-fade-in border-t border-dv-line bg-dv-mint-50 md:hidden"
+          <motion.nav
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-dv-line bg-white md:hidden"
             aria-label="Mobile"
           >
             <div className="dv-container flex flex-col py-3">
-              {LINKS.map((link) => (
-                <Link
+              {LINKS.map((link, i) => (
+                <motion.div
                   key={link.href}
-                  href={link.href}
-                  className="rounded-xl px-3 py-3 text-sm text-dv-ink transition-colors hover:bg-dv-mint-100"
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 + i * 0.05, duration: 0.4 }}
                 >
-                  {link.label}
-                </Link>
+                  <Link
+                    href={link.href}
+                    className="block rounded-xl px-3 py-3 font-display text-2xl text-dv-teal-900 transition-colors hover:bg-dv-mint-100"
+                  >
+                    {link.label}
+                  </Link>
+                </motion.div>
               ))}
               <div className="mt-2 border-t border-dv-line pt-2">
                 {user ? (
@@ -326,8 +355,9 @@ export default function Navbar() {
                 )}
               </div>
             </div>
-          </nav>
+          </motion.nav>
         )}
+        </AnimatePresence>
       </div>
     </header>
   );

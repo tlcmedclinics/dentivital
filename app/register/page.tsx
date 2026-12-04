@@ -93,7 +93,7 @@ export default function RegisterPage() {
     <AuthShell
       eyebrow="Get started"
       title="Create your account"
-      subtitle="It takes less than a minute — and checkout gets faster every time."
+      subtitle="It takes less than a minute, and checkout gets faster every time."
       footer={
         <>
           Already have an account?{" "}

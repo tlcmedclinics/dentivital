@@ -99,7 +99,7 @@ export default function OrdersTable({ orders }: { orders: Order[] }) {
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="block text-dv-ink">{order.customerName || "—"}</span>
+                      <span className="block text-dv-ink">{order.customerName || "Not given"}</span>
                       <span className="block text-xs text-dv-ink-soft">{order.email}</span>
                     </td>
                     <td className="px-5 py-3.5 text-dv-ink-soft">{formatDate(order.createdAt)}</td>

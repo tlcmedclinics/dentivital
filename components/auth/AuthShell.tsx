@@ -37,7 +37,7 @@ export default function AuthShell({
           />
         </div>
         <h2 className="mt-10 font-display text-3xl leading-snug">
-          Triple action, zero sensitivity — and a smile that keeps getting healthier.
+          Triple action, zero sensitivity, and a smile that keeps getting healthier.
         </h2>
         <p className="mt-4 text-sm leading-relaxed text-dv-mint-50/70">
           Join 100,000+ people who whiten without the sting, while restoring enamel and improving

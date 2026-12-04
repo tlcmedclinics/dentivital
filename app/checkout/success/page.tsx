@@ -76,7 +76,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                 )}
                 <div className="flex justify-between">
                   <dt className="text-dv-ink-soft">
-                    Shipping{order.shippingMethod ? ` · ${order.shippingMethod.label}` : ""}
+                    Shipping{order.shippingMethod ? ` (${order.shippingMethod.label})` : ""}
                   </dt>
                   <dd className="text-dv-teal-900">
                     {order.shippingCost === 0 ? "Free" : money(order.shippingCost)}
@@ -113,7 +113,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
             <Link href="/account/orders" className="dv-link-underline text-dv-teal-900">
               your orders
             </Link>{" "}
-            in a moment — the confirmation email will arrive shortly either way.
+            in a moment. The confirmation email will arrive shortly either way.
           </p>
         )}
 

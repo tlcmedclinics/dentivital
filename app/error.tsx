@@ -22,7 +22,7 @@ export default function GlobalError({
       </span>
       <h1 className="mt-6 font-display text-3xl text-dv-teal-900">Something went wrong</h1>
       <p className="mt-3 text-sm leading-relaxed text-dv-ink-soft">
-        We hit an unexpected error loading this page. Trying again usually sorts it out — if it
+        We hit an unexpected error loading this page. Trying again usually sorts it out. If it
         keeps happening, let our team know.
       </p>
       {error.digest && (

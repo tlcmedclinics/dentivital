@@ -7,7 +7,7 @@ export default function TrustMarquee() {
 
   return (
     <section
-      className="border-y border-dv-line bg-white py-6"
+      className="border-y border-dv-line bg-white py-7"
       aria-label="Why customers trust Dentivital"
     >
       <div className="relative overflow-hidden">
@@ -15,7 +15,7 @@ export default function TrustMarquee() {
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-white to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-white to-transparent" />
 
-        <ul className="flex w-max animate-dv-marquee items-center gap-14">
+        <ul className="flex w-max animate-dv-marquee items-center gap-16 hover:[animation-play-state:paused]">
           {loop.map((badge, i) => (
             <li
               key={`${badge.label}-${i}`}
@@ -31,7 +31,7 @@ export default function TrustMarquee() {
                   className="object-contain"
                 />
               </span>
-              <span className="whitespace-nowrap text-sm text-dv-ink-soft">{badge.label}</span>
+              <span className="whitespace-nowrap font-display text-lg text-dv-teal-900">{badge.label}</span>
             </li>
           ))}
         </ul>

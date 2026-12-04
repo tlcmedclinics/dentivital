@@ -1,14 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Leaf, PackageSearch, Sparkles } from "lucide-react";
+import { ArrowRight, Check, PackageSearch } from "lucide-react";
 import HeroSlider from "@/components/home/HeroSlider";
 import TrustMarquee from "@/components/home/TrustMarquee";
+import ShadeGuide from "@/components/home/ShadeGuide";
 import TestimonialsGrid from "@/components/home/TestimonialsGrid";
 import FaqAccordion from "@/components/home/FaqAccordion";
 import NewsletterForm from "@/components/forms/NewsletterForm";
 import ProductCard from "@/components/shop/ProductCard";
 import EmptyState from "@/components/ui/EmptyState";
-import { FadeIn, Stagger, StaggerItem } from "@/components/AnimatedSection";
+import {
+  ClipReveal,
+  CountUp,
+  FadeIn,
+  Parallax,
+  RevealLines,
+  Stagger,
+  StaggerItem,
+} from "@/components/AnimatedSection";
 import { getFaqs, getFeaturedProducts, getTestimonials } from "@/lib/data";
 import {
   BENEFIT_ICONS,
@@ -22,24 +31,35 @@ import {
 const INGREDIENTS = [
   {
     name: "Echinacea",
-    points: ["Reduces gum inflammation", "Boosts the immune system", "Prevents mouth infections"],
+    role: "Calms the gums",
+    points: ["Reduces gum inflammation", "Supports the immune system", "Helps prevent mouth infections"],
     img: INGREDIENT_IMAGES.echinacea,
   },
   {
     name: "Myrrh",
-    points: ["Relieves gum pain", "Heals boggy gums", "Prevents periodontitis", "Tightens gum tissues"],
+    role: "Firms gum tissue",
+    points: ["Relieves gum pain", "Helps heal swollen gums", "Helps prevent periodontitis"],
     img: INGREDIENT_IMAGES.myrrh,
   },
   {
-    name: "Coconut Oil",
-    points: ["Whitens teeth", "Fights harmful bacteria", "Helps prevent cavities", "Restores enamel"],
+    name: "Coconut oil",
+    role: "Brightens and protects",
+    points: ["Lifts surface stains", "Fights harmful bacteria", "Helps prevent cavities"],
     img: INGREDIENT_IMAGES.coconutOil,
   },
   {
     name: "Hydroxyapatite",
-    points: ["Remineralizes tooth enamel", "Reverses tooth decay", "Polishes teeth"],
+    role: "Rebuilds enamel",
+    points: ["Remineralises enamel", "Helps reverse early decay", "Leaves teeth smooth"],
     img: INGREDIENT_IMAGES.hydroxyapatite,
   },
+];
+
+const SOLUTION_POINTS = [
+  "Enamel restoration",
+  "Zero sensitivity whitening",
+  "Healthier gums",
+  "Natural ingredients",
 ];
 
 export default async function Home() {
@@ -55,25 +75,30 @@ export default async function Home() {
       <TrustMarquee />
 
       {/* ------------------------------------------------ featured products */}
-      <section className="dv-container py-20">
-        <FadeIn className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow text-dv-coral-600">Best Sellers</p>
-            <h2 className="mt-2 font-display text-3xl text-dv-teal-900 sm:text-4xl">
-              Shop the whitening line
-            </h2>
+      <section className="dv-container py-24 md:py-32">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-xl">
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-500">Best sellers</p>
+            </FadeIn>
+            <RevealLines
+              lines={["Pick your", "whitening course"]}
+              className="dv-display-2 mt-3 text-dv-teal-900"
+            />
           </div>
-          <Link
-            href="/products"
-            className="dv-link-underline group flex items-center gap-1.5 text-sm text-dv-teal-900"
-          >
-            View all products
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </FadeIn>
+          <FadeIn delay={0.2}>
+            <Link
+              href="/products"
+              className="dv-link-draw inline-flex items-center gap-2 text-sm font-semibold text-dv-teal-900"
+            >
+              See all products
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </FadeIn>
+        </div>
 
         {featured.length > 0 ? (
-          <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((product) => (
               <StaggerItem key={product._id} className="h-full">
                 <ProductCard product={product} />
@@ -84,100 +109,108 @@ export default async function Home() {
           <EmptyState
             icon={<PackageSearch className="h-5 w-5" />}
             title="No products yet"
-            description="Connect MongoDB and run `npm run seed` to load the Dentivital catalogue, or add products from the admin panel."
+            description="Add products from the admin panel, or run npm run seed to load the Dentivital catalogue."
           />
         )}
       </section>
 
-      {/* ------------------------------------------------- problem/solution */}
-      <section className="relative isolate overflow-hidden bg-dv-teal-900 py-20 text-dv-mint-50">
+      {/* ---------------------------------------- why Dentivital + shade guide */}
+      <section className="relative isolate overflow-hidden bg-dv-teal-900 py-24 text-dv-mint-50 md:py-32">
         <Image
           src={TEXTURES.teal}
           alt=""
           fill
           sizes="100vw"
           aria-hidden
-          className="-z-10 object-cover opacity-25 mix-blend-luminosity"
+          className="-z-10 object-cover opacity-20 mix-blend-luminosity"
         />
         <div className="dv-container">
-          <FadeIn className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="eyebrow text-dv-coral-500">Do You Know?</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl">
-              Whitening strips can do a lot more than just whiten
-            </h2>
-          </FadeIn>
+          <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+            <div>
+              <FadeIn>
+                <p className="eyebrow text-dv-plum-100">Why we made it</p>
+              </FadeIn>
+              <RevealLines
+                lines={["Whitening was", "never the whole", "story."]}
+                className="dv-display-2 mt-4 text-white"
+              />
+            </div>
 
-          <div className="grid gap-12 md:grid-cols-2">
-            <FadeIn>
-              <p className="eyebrow text-dv-coral-500">The Problem</p>
-              <h3 className="mt-3 font-display text-2xl">
-                Whitening alone was never the whole story.
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-dv-mint-50/75">
-                Traditional dental care and whitening products often fail to address underlying
-                issues such as weak enamel and poor gum health, leading to broader health problems.
-                After all, your mouth is the entry point to the body — maintaining dental and gum
-                health is as crucial as having a bright, clean smile.
-              </p>
-            </FadeIn>
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-1 lg:pt-10">
+              <FadeIn>
+                <h3 className="font-display text-2xl text-white">The problem</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-white/70">
+                  Most whitening products only change the colour. They leave weak enamel and tired
+                  gums as they were, and your mouth is where the rest of your health starts.
+                </p>
+              </FadeIn>
+              <FadeIn delay={0.12}>
+                <h3 className="font-display text-2xl text-white">Our answer</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-white/70">
+                  A strip already sits on your teeth for 30 minutes. We use that time to restore
+                  enamel and care for your gums as well, with natural ingredients and clinical
+                  research behind them.
+                </p>
+                <ul className="mt-6 grid gap-2.5 text-sm sm:grid-cols-2">
+                  {SOLUTION_POINTS.map((point) => (
+                    <li key={point} className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-dv-plum-500">
+                        <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </FadeIn>
+            </div>
+          </div>
 
-            <FadeIn delay={0.15}>
-              <p className="eyebrow text-dv-coral-500">The Dentivital Solution</p>
-              <h3 className="mt-3 font-display text-2xl">
-                30 minutes of contact time, put to work.
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-dv-mint-50/75">
-                Our R&amp;D team developed a triple-action, zero-sensitivity formula that uses the
-                strip&apos;s contact time to deliver enamel restoration and gum health benefits —
-                backed by natural ingredients, research and clinical studies.
-              </p>
-              <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
-                {[
-                  "Enamel Restoration",
-                  "Zero Sensitivity Whitening",
-                  "Gum Health Improvement",
-                  "Made with Natural Ingredients",
-                ].map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 shrink-0 text-dv-coral-500" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </FadeIn>
+          <div className="mt-20 md:mt-28">
+            <ShadeGuide />
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------- ingredients */}
-      <section className="dv-container py-20">
-        <FadeIn className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="eyebrow text-dv-coral-600">It&apos;s In the All Natural Ingredients</p>
-          <h2 className="mt-2 font-display text-3xl text-dv-teal-900 sm:text-4xl">
-            Our revolutionary approach to oral health
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-dv-ink-soft">
-            Four actives, each chosen for what it does beyond whitening.
-          </p>
-        </FadeIn>
+      <section className="dv-container py-24 md:py-32">
+        <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
+          <div>
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-500">What&apos;s inside</p>
+            </FadeIn>
+            <RevealLines
+              lines={["Four natural actives,", "each with a job to do"]}
+              className="dv-display-2 mt-3 text-dv-teal-900"
+            />
+          </div>
+          <FadeIn delay={0.15}>
+            <p className="dv-lede text-dv-ink-soft md:ml-auto">
+              Every ingredient earned its place for something it does beyond changing the shade of
+              your teeth.
+            </p>
+          </FadeIn>
+        </div>
 
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {INGREDIENTS.map((ingredient) => (
+        <Stagger className="mt-16 grid gap-y-14 sm:grid-cols-2 lg:grid-cols-4" gap={0.12}>
+          {INGREDIENTS.map((ingredient, i) => (
             <StaggerItem
               key={ingredient.name}
-              className="group h-full rounded-2xl border border-dv-line bg-white p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-dv-teal-300 hover:shadow-lift"
+              className={`group px-0 sm:px-6 ${i > 0 ? "lg:border-l lg:border-dv-line" : ""} ${
+                i % 2 === 1 ? "sm:border-l sm:border-dv-line lg:border-l" : ""
+              }`}
             >
-              <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full bg-dv-mint-50">
+              <div className="relative h-36 w-36 overflow-hidden rounded-full bg-white shadow-soft ring-1 ring-dv-line transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105">
                 <Image
                   src={ingredient.img}
                   alt={ingredient.name}
                   fill
-                  sizes="96px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  sizes="144px"
+                  className="object-cover"
                 />
               </div>
-              <h3 className="mt-4 font-display text-lg text-dv-teal-900">{ingredient.name}</h3>
-              <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-dv-ink-soft">
+              <p className="mt-7 text-sm font-semibold text-dv-plum-500">{ingredient.role}</p>
+              <h3 className="mt-1 font-display text-3xl text-dv-teal-900">{ingredient.name}</h3>
+              <ul className="mt-4 space-y-1.5 text-sm text-dv-ink-soft">
                 {ingredient.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
@@ -188,7 +221,7 @@ export default async function Home() {
       </section>
 
       {/* ----------------------------------------------------------- founder */}
-      <section className="relative isolate overflow-hidden py-20">
+      <section className="relative isolate overflow-hidden py-24 md:py-32">
         <Image
           src={TEXTURES.marble}
           alt=""
@@ -197,65 +230,56 @@ export default async function Home() {
           aria-hidden
           className="-z-10 object-cover"
         />
-        <div className="dv-container grid items-center gap-12 md:grid-cols-2">
-          <FadeIn>
-            <p className="eyebrow text-dv-coral-600">Our CEO / Founder</p>
-            <h2 className="mt-3 font-display text-3xl text-dv-teal-900 sm:text-4xl">
-              Dr. Naseem Chaudhry
-            </h2>
-            <p className="mt-5 text-sm leading-relaxed text-dv-ink-soft">
-              &ldquo;Current teeth whitening products focus on the whitening aspect only, but I
-              believe there&apos;s a better approach based on my 30 years of clinical practice.
-              I&apos;ve created a more effective solution through innovative and thoughtful product
-              development. Our formulations offer triple action, zero sensitivity whitening with
-              enamel restoration and improved gum health.&rdquo;
-            </p>
-            <p className="mt-4 text-sm leading-relaxed text-dv-ink-soft">
-              My products use all-natural ingredients including Echinacea, Coconut and Myrrh oils,
-              and Hydroxyapatite — strengthening enamel, promoting gum health and safeguarding the
-              oral microbiome.
-            </p>
+        <div className="dv-container grid items-center gap-14 md:grid-cols-[1.15fr_1fr]">
+          <div>
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-500">From our founder</p>
+            </FadeIn>
+            <FadeIn delay={0.1}>
+              <blockquote className="mt-5 font-display text-[1.65rem] leading-[1.3] text-dv-teal-900 sm:text-[2.1rem]">
+                &ldquo;Current whitening products focus on whitening only. Based on my 30 years of
+                clinical practice, I believe there&apos;s a better approach: whitening with zero
+                sensitivity that also restores enamel and improves gum health.&rdquo;
+              </blockquote>
+            </FadeIn>
+            <FadeIn delay={0.2}>
+              <p className="mt-6 text-sm font-semibold text-dv-teal-900">
+                Dr. Naseem Chaudhry
+                <span className="block font-normal text-dv-ink-soft">Founder and CEO, Dentivital</span>
+              </p>
+            </FadeIn>
 
-            <ul className="mt-8 grid grid-cols-3 gap-4 sm:grid-cols-6">
+            <Stagger className="mt-10 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6" gap={0.06}>
               {BENEFIT_ICONS.map((benefit) => (
-                <li key={benefit.label} className="flex flex-col items-center gap-2 text-center">
-                  <span className="relative h-10 w-10">
+                <StaggerItem key={benefit.label} className="flex flex-col items-center gap-2 text-center">
+                  <span className="relative h-11 w-11">
                     <Image
                       src={benefit.src}
                       alt=""
                       fill
-                      sizes="40px"
+                      sizes="44px"
                       aria-hidden
                       className="object-contain"
                     />
                   </span>
-                  <span className="text-[11px] leading-tight text-dv-ink-soft">
-                    {benefit.label}
-                  </span>
-                </li>
+                  <span className="text-xs leading-tight text-dv-ink-soft">{benefit.label}</span>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link
-                href="/products"
-                className="group inline-flex items-center gap-2 rounded-full bg-dv-coral-600 px-7 py-3.5 text-sm font-medium text-white shadow-lift transition-all hover:-translate-y-0.5 hover:bg-dv-coral-500"
-              >
-                Shop Now
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <FadeIn delay={0.1} className="mt-10 flex flex-wrap items-center gap-5">
+              <Link href="/products" className="dv-btn dv-btn-primary">
+                Shop now
+                <ArrowRight className="dv-btn-icon h-4 w-4" />
               </Link>
-              <span className="relative hidden h-6 w-12 shrink-0 sm:block">
-                <Image src={FOUNDER.arrow} alt="" fill sizes="48px" aria-hidden className="object-contain" />
-              </span>
               <p className="max-w-xs text-sm text-dv-ink-soft">
-                I spent <strong className="text-dv-teal-900">30 years</strong> researching this, but
-                you only need <strong className="text-dv-teal-900">30 minutes</strong> to see the
-                results.
+                30 years of research went into it. You only need{" "}
+                <strong className="font-semibold text-dv-teal-900">30 minutes</strong> a day.
               </p>
-            </div>
-          </FadeIn>
+            </FadeIn>
+          </div>
 
-          <FadeIn delay={0.15} className="relative mx-auto aspect-[4/5] w-full max-w-md">
+          <ClipReveal className="relative mx-auto aspect-[4/5] w-full max-w-md">
             <Image
               src={FOUNDER.portrait}
               alt="Dr. Naseem Chaudhry, founder of Dentivital"
@@ -263,37 +287,44 @@ export default async function Home() {
               sizes="(max-width: 768px) 100vw, 45vw"
               className="object-contain object-bottom"
             />
-          </FadeIn>
+          </ClipReveal>
         </div>
       </section>
 
       {/* ------------------------------------------------------ social proof */}
-      <section className="dv-container py-20">
-        <div className="grid items-center gap-12 md:grid-cols-2">
-          <FadeIn>
-            <h2 className="font-display text-3xl leading-tight text-dv-teal-900 sm:text-4xl">
-              Loved by{" "}
-              <span className="dv-brand-gradient block text-5xl sm:text-6xl">100,000+</span>
-              Sensitive Smiles
+      <section className="dv-container py-24 md:py-32">
+        <div className="grid items-center gap-14 md:grid-cols-2">
+          <div>
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-500">Real customers</p>
+            </FadeIn>
+            <h2 className="mt-4 font-display text-dv-teal-900">
+              <CountUp
+                to={100000}
+                suffix="+"
+                className="dv-brand-gradient block text-[clamp(3.6rem,2rem+7vw,7.5rem)] leading-none tracking-[-0.04em]"
+              />
+              <span className="dv-display-3 mt-3 block">sensitive smiles, and counting</span>
             </h2>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-dv-ink-soft">
-              Why trust marketing claims? Hear from real customers how our natural teeth whitening
-              brightened their smile gently and effectively. Over 100,000 happy testimonials and
-              counting.
-            </p>
+            <FadeIn delay={0.15}>
+              <p className="dv-lede mt-6 text-dv-ink-soft">
+                Don&apos;t take our word for it. People with sensitive teeth share how gently the
+                strips brightened their smile, and how their gums felt better too.
+              </p>
+            </FadeIn>
 
-            <div className="relative mt-8 aspect-[4/3] w-full max-w-sm">
+            <Parallax className="relative mt-10 aspect-[4/3] w-full max-w-sm" distance={30}>
               <Image
                 src={SOCIAL_PROOF.packshot}
-                alt="Dentivital whitening strips pack"
+                alt="Dentivital whitening strips pack with coconut"
                 fill
                 sizes="(max-width: 768px) 90vw, 380px"
-                className="object-contain"
+                className="rounded-3xl object-contain"
               />
-            </div>
-          </FadeIn>
+            </Parallax>
+          </div>
 
-          <FadeIn delay={0.15} className="relative aspect-square overflow-hidden rounded-[2rem]">
+          <ClipReveal className="relative aspect-square overflow-hidden rounded-[2.5rem] shadow-float">
             <Image
               src={SOCIAL_PROOF.collage}
               alt="Dentivital customers holding the whitening strips"
@@ -301,62 +332,82 @@ export default async function Home() {
               sizes="(max-width: 768px) 100vw, 45vw"
               className="object-cover"
             />
-          </FadeIn>
+          </ClipReveal>
         </div>
       </section>
 
       {/* ------------------------------------------------------ testimonials */}
       {testimonials.length > 0 && (
-        <section className="dv-container pb-20">
+        <section className="dv-container pb-24 md:pb-32">
           <TestimonialsGrid testimonials={testimonials} />
         </section>
       )}
 
       {/* ------------------------------------------------------- lead magnet */}
-      <section className="dv-container pb-20">
-        <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-dv-teal-900 p-10 text-dv-mint-50 md:grid-cols-2 md:p-14">
-          <FadeIn>
-            <p className="eyebrow text-dv-coral-500">Free Guide</p>
-            <h2 className="mt-2 font-display text-3xl">The Ultimate Oral Care Handbook</h2>
-            <p className="mt-3 text-sm leading-relaxed text-dv-mint-50/75">
-              Get instant access to our expert-approved oral care guide, filled with actionable tips
-              for maintaining healthy teeth and gums.
-            </p>
-            <div className="mt-5 flex items-center gap-2 text-dv-coral-500">
-              <Leaf className="h-4 w-4" />
-              <span className="text-xs">Made with natural ingredients</span>
-            </div>
-            <div className="mt-6">
-              <NewsletterForm />
-            </div>
-            <p className="mt-3 text-xs text-dv-mint-50/60">
-              No spam — unsubscribe any time. Questions? Message our support team from the contact
-              page.
-            </p>
-          </FadeIn>
+      <section className="dv-container pb-24 md:pb-32">
+        <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-dv-teal-900 px-7 py-12 text-dv-mint-50 sm:px-12 md:grid-cols-2 md:px-16 md:py-16">
+          <div
+            aria-hidden
+            className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-dv-plum-500/30 blur-3xl"
+          />
+          <div>
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-100">Free guide</p>
+            </FadeIn>
+            <RevealLines
+              lines={["The oral care", "handbook"]}
+              className="dv-display-2 mt-3 text-white"
+            />
+            <FadeIn delay={0.15}>
+              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/70">
+                Practical, dentist-approved tips for healthy teeth and gums. Enter your email and
+                we&apos;ll send it straight over.
+              </p>
+              <div className="mt-7">
+                <NewsletterForm />
+              </div>
+              <p className="mt-3 text-xs text-white/50">
+                No spam, and you can unsubscribe any time.
+              </p>
+            </FadeIn>
+          </div>
 
-          <FadeIn delay={0.15} className="relative aspect-[4/3] w-full">
+          <Parallax className="relative aspect-[4/3] w-full" distance={40}>
             <Image
               src={LEAD_MAGNET.tablet}
               alt="The Complete Oral Healthcare Guide shown on a tablet"
               fill
               sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-contain"
+              className="object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.35)]"
             />
-          </FadeIn>
+          </Parallax>
         </div>
       </section>
 
       {/* --------------------------------------------------------------- FAQ */}
       {faqs.length > 0 && (
-        <section className="dv-container max-w-4xl pb-24">
-          <FadeIn className="mb-8 text-center">
-            <p className="eyebrow text-dv-coral-600">FAQs</p>
-            <h2 className="mt-2 font-display text-3xl text-dv-teal-900 sm:text-4xl">
-              Answers to your frequently asked questions
-            </h2>
+        <section className="dv-container grid gap-12 pb-28 md:grid-cols-[0.8fr_1.2fr] md:gap-20 md:pb-36">
+          <div className="md:sticky md:top-32 md:self-start">
+            <FadeIn>
+              <p className="eyebrow text-dv-plum-500">Questions</p>
+            </FadeIn>
+            <RevealLines
+              lines={["Good to know", "before you start"]}
+              className="dv-display-2 mt-3 text-dv-teal-900"
+            />
+            <FadeIn delay={0.15}>
+              <p className="mt-5 text-[15px] text-dv-ink-soft">
+                Can&apos;t find your answer?{" "}
+                <Link href="/contact" className="dv-link-underline font-semibold text-dv-teal-900">
+                  Message our team
+                </Link>
+                .
+              </p>
+            </FadeIn>
+          </div>
+          <FadeIn delay={0.1}>
+            <FaqAccordion faqs={faqs} />
           </FadeIn>
-          <FaqAccordion faqs={faqs} />
         </section>
       )}
     </>

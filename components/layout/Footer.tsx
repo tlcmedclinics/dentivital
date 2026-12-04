@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Instagram, Mail, Phone } from "lucide-react";
+import { ArrowRight, Facebook, Instagram, Mail } from "lucide-react";
 import NewsletterForm from "@/components/forms/NewsletterForm";
 import { LOGO } from "@/lib/assets";
 
@@ -24,7 +24,7 @@ const COMPANY = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Our Products" },
   { href: "/about", label: "Who We Are" },
-  { href: "/blogs", label: "Dentivital Blogs" },
+  { href: "/blogs", label: "Journal" },
   { href: "/contact", label: "Contact Us" },
 ];
 
@@ -88,6 +88,19 @@ const SOCIALS = [
 export default function Footer() {
   return (
     <footer className="border-t border-dv-line bg-white">
+      {/* Sign-off */}
+      <div className="dv-container flex flex-col items-start justify-between gap-8 border-b border-dv-line py-16 md:flex-row md:items-end md:py-20">
+        <p className="dv-display-2 max-w-2xl text-dv-teal-900">
+          Brighter smiles,
+          <br />
+          healthier gums.
+        </p>
+        <Link href="/products" className="dv-btn dv-btn-primary shrink-0">
+          Shop the range
+          <ArrowRight className="dv-btn-icon h-4 w-4" />
+        </Link>
+      </div>
+
       <div className="dv-container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           <div className="relative h-8 w-[140px]">
@@ -100,9 +113,8 @@ export default function Footer() {
             />
           </div>
           <p className="mt-4 text-sm leading-relaxed text-dv-ink-soft">
-            Dentivital goes beyond surface-level whitening, addressing
-            underlying oral health with clinically-proven products made from
-            natural ingredients.
+            Whitening that also looks after your enamel and gums, made with
+            natural ingredients and backed by clinical research.
           </p>
           <div className="mt-5 flex gap-2">
             {SOCIALS.map(({ href, label, Icon }) => (
@@ -112,7 +124,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-dv-line text-dv-teal-700 transition-colors hover:border-dv-teal-500 hover:bg-dv-mint-100"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-dv-line text-dv-teal-700 transition-all duration-300 hover:-translate-y-0.5 hover:border-dv-teal-900 hover:bg-dv-teal-900 hover:text-white"
               >
                 <Icon className="h-4 w-4" />
               </a>
@@ -121,13 +133,13 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="eyebrow text-dv-teal-700">Explore</p>
+          <p className="text-sm font-semibold text-dv-teal-900">Shop</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {EXPLORE.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="text-dv-ink-soft transition-colors hover:text-dv-coral-600"
+                  className="dv-link-draw text-dv-ink-soft transition-colors hover:text-dv-teal-900"
                 >
                   {l.label}
                 </Link>
@@ -137,13 +149,13 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="eyebrow text-dv-teal-700">Company</p>
+          <p className="text-sm font-semibold text-dv-teal-900">Company</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {COMPANY.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="text-dv-ink-soft transition-colors hover:text-dv-coral-600"
+                  className="dv-link-draw text-dv-ink-soft transition-colors hover:text-dv-teal-900"
                 >
                   {l.label}
                 </Link>
@@ -153,9 +165,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="eyebrow text-dv-teal-700">Stay in touch</p>
+          <p className="text-sm font-semibold text-dv-teal-900">Stay in touch</p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {" "}
             <li>
               <a
                 href="mailto:info@dentivital.com"
@@ -177,7 +188,7 @@ export default function Footer() {
       <div className="border-t border-dv-line">
         <div className="dv-container flex flex-col items-center justify-between gap-2 py-5 text-xs text-dv-ink-soft sm:flex-row">
           <p>© {new Date().getFullYear()} Dentivital. All rights reserved.</p>
-          <p>Secure payments by Stripe · Free shipping over $50</p>
+          <p>Secure payments by Stripe. Free shipping on orders over $50.</p>
         </div>
       </div>
     </footer>

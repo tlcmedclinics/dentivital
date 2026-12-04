@@ -117,7 +117,7 @@ async function seed() {
       name: "28 PCs Teeth Whitening Strips",
       shortDescription: "A 2-week starter treatment, now on sale.",
       description:
-        "The perfect way to try Dentivital's zero-sensitivity whitening formula — a two-week course that shows visible results without the sting.",
+        "The perfect way to try Dentivital's zero-sensitivity whitening formula. A two-week course that shows visible results without the sting.",
       price: 15.9,
       compareAtPrice: 17.9,
       images: [IMG.strips28],
@@ -270,7 +270,7 @@ async function seed() {
       slug: "why-enamel-health-matters",
       title: "Why Enamel Health Matters More Than Whitening Alone",
       excerpt:
-        "Whitening is only half the story — here's why enamel and gum health matter just as much.",
+        "Whitening is only half the story. Here's why enamel and gum health matter just as much.",
       content:
         "Traditional whitening products focus purely on removing surface stains, but your enamel and gum health determine how your smile holds up long-term. Weak enamel leads to sensitivity, while poor gum health can lead to broader health issues, since your mouth is the entry point to your body.\n\nThat's why Dentivital's triple-action formula was built around enamel restoration and gum health, not just whitening. Hydroxyapatite remineralises the enamel surface while the strip is in contact with your teeth, and Myrrh and Echinacea work on the gum line at the same time.\n\nThe result is a routine that leaves your mouth healthier after each treatment, not more fragile.",
       coverImage: IMG.smile,
@@ -283,9 +283,9 @@ async function seed() {
       slug: "natural-ingredients-glossary",
       title: "Your Guide to Dentivital's Natural Ingredients",
       excerpt:
-        "A closer look at Echinacea, Myrrh, Coconut Oil and Hydroxyapatite — and what each one does.",
+        "A closer look at Echinacea, Myrrh, Coconut Oil and Hydroxyapatite, and what each one does.",
       content:
-        "Echinacea reduces gum inflammation and boosts your immune system. Myrrh relieves gum pain and helps prevent periodontitis. Coconut oil whitens teeth while fighting harmful bacteria. Hydroxyapatite remineralises enamel and helps reverse early tooth decay.\n\nTogether, these four ingredients form the foundation of every Dentivital formula. None of them were chosen for marketing appeal — each earned its place in clinical testing, for something it does beyond shade change.",
+        "Echinacea reduces gum inflammation and boosts your immune system. Myrrh relieves gum pain and helps prevent periodontitis. Coconut oil whitens teeth while fighting harmful bacteria. Hydroxyapatite remineralises enamel and helps reverse early tooth decay.\n\nTogether, these four ingredients form the foundation of every Dentivital formula. None of them were chosen for marketing appeal. Each earned its place in clinical testing, for something it does beyond shade change.",
       coverImage: IMG.lifestyle,
       author: "Dentivital Team",
       tags: ["ingredients"],
@@ -297,7 +297,7 @@ async function seed() {
       title: "How to Get the Best Results From Your Whitening Course",
       excerpt: "Five small habits that make a visible difference to your whitening results.",
       content:
-        "Brush before, not after. Applying strips to a clean, dry tooth surface helps the gel make even contact.\n\nDry your teeth first. A quick pat with a tissue stops saliva from diluting the gel in the first few minutes.\n\nStay consistent. A daily 30-minute application for the full course beats occasional long sessions.\n\nGo easy on staining drinks for an hour afterwards — coffee, red wine and dark sodas re-stain freshly opened enamel most easily.\n\nFinish the course. Most people see a visible change in the first week, but enamel remineralisation continues throughout the treatment.",
+        "Brush before, not after. Applying strips to a clean, dry tooth surface helps the gel make even contact.\n\nDry your teeth first. A quick pat with a tissue stops saliva from diluting the gel in the first few minutes.\n\nStay consistent. A daily 30-minute application for the full course beats occasional long sessions.\n\nGo easy on staining drinks for an hour afterwards. Coffee, red wine and dark sodas re-stain freshly opened enamel most easily.\n\nFinish the course. Most people see a visible change in the first week, but enamel remineralisation continues throughout the treatment.",
       coverImage: IMG.beforeAfter,
       author: "Dentivital Team",
       tags: ["how-to", "whitening"],

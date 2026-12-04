@@ -22,7 +22,7 @@ export default async function AddressesPage() {
         <p className="eyebrow text-dv-coral-600">Address book</p>
         <h1 className="mt-2 font-display text-3xl text-dv-teal-900">Default shipping address</h1>
         <p className="mt-1 text-sm text-dv-ink-soft">
-          We&apos;ll prefill this at checkout — you can always change it per order.
+          We&apos;ll prefill this at checkout, and you can still change it for any order.
         </p>
       </header>
 

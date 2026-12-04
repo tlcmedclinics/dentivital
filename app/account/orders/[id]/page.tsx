@@ -86,7 +86,7 @@ export default async function AccountOrderPage({ params }: Props) {
               )}
               <div className="flex justify-between">
                 <dt className="text-dv-ink-soft">
-                  Shipping{order.shippingMethod ? ` · ${order.shippingMethod.label}` : ""}
+                  Shipping{order.shippingMethod ? ` (${order.shippingMethod.label})` : ""}
                 </dt>
                 <dd className="text-dv-teal-900">
                   {order.shippingCost === 0 ? "Free" : money(order.shippingCost)}

@@ -78,8 +78,8 @@ export default function CartPage() {
   return (
     <section className="dv-container py-12">
       <header className="mb-8">
-        <p className="eyebrow text-dv-coral-600">Your Cart</p>
-        <h1 className="mt-2 font-display text-3xl text-dv-teal-900 sm:text-4xl">
+        <p className="eyebrow text-dv-coral-600">Your cart</p>
+        <h1 className="dv-display-2 mt-2 text-dv-teal-900">
           {count > 0 ? `${count} item${count === 1 ? "" : "s"} in your cart` : "Your cart"}
         </h1>
       </header>

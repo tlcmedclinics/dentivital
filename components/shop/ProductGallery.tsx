@@ -13,7 +13,7 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
         {list[active] ? (
           <Image
             src={list[active]}
-            alt={`${name} — image ${active + 1}`}
+            alt={`${name}, image ${active + 1}`}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 45vw"

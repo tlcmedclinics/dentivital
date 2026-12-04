@@ -3,11 +3,12 @@ import Image from "next/image";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import ContactForm from "@/components/forms/ContactForm";
 import { SUPPORT_IMAGE } from "@/lib/assets";
+import { RevealLines } from "@/components/AnimatedSection";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Questions about Dentivital whitening strips? Message our customer support team — we usually reply within one business day.",
+    "Questions about Dentivital whitening strips? Message our customer support team and we usually reply within one business day.",
 };
 
 const CHANNELS = [
@@ -26,13 +27,16 @@ export default function ContactPage() {
     <>
       <section className="border-b border-dv-line bg-gradient-to-br from-dv-mint-100 to-dv-mint-50 py-14">
         <div className="dv-container max-w-3xl">
-          <p className="eyebrow text-dv-coral-600">Contact Us</p>
-          <h1 className="mt-3 font-display text-4xl text-dv-teal-900 sm:text-5xl">
-            Pop in, drop us a line
-          </h1>
+          <p className="eyebrow text-dv-coral-600">Contact us</p>
+          <RevealLines
+            as="h1"
+            inView={false}
+            lines={["We'd love to", "hear from you"]}
+            className="dv-display-2 mt-3 text-dv-teal-900"
+          />
           <p className="mt-4 text-sm leading-relaxed text-dv-ink-soft sm:text-base">
-            Ask our customer support team anything — about your order, your routine, or which
-            treatment suits your teeth best.
+            Ask our support team anything: your order, your routine, or which treatment
+            suits your teeth best.
           </p>
         </div>
       </section>

@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { LifeBuoy, Loader2, MessageCircle, Send, ShoppingBag, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { LifeBuoy, MessageCircle, Send, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import type { AgentProduct, AgentUI } from "@/lib/agent/tools";
@@ -12,6 +12,8 @@ type Turn = {
   role: "user" | "assistant";
   content: string;
   ui?: AgentUI;
+  /** Just arrived: type it out instead of showing it all at once. */
+  fresh?: boolean;
 };
 
 const STORAGE_KEY = "dentivital_assistant_v1";
@@ -77,11 +79,19 @@ export default function ShopAssistant() {
   useEffect(() => {
     if (!conversationId) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ id: conversationId, turns: turns.slice(-40) }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+          id: conversationId,
+          turns: turns.slice(-40).map((t) => ({ role: t.role, content: t.content, ui: t.ui })),
+        }));
     } catch {
       /* storage unavailable */
     }
   }, [conversationId, turns]);
+
+  const scrollToEnd = useCallback(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -107,7 +117,10 @@ export default function ShopAssistant() {
       });
       const data = (await res.json()) as { reply?: string; ui?: AgentUI; error?: string };
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
-      setTurns((t) => [...t, { role: "assistant", content: data.reply ?? "", ui: data.ui }]);
+      setTurns((t) => [
+        ...t,
+        { role: "assistant", content: data.reply ?? "", ui: data.ui, fresh: true },
+      ]);
     } catch (err) {
       setTurns((t) => [
         ...t,
@@ -174,8 +187,8 @@ export default function ShopAssistant() {
                 <Sparkles className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-sm font-semibold leading-tight">Vita · Dentivital assistant</p>
-                <p className="text-[11px] text-white/70">AI assistant — can make mistakes</p>
+                <p className="text-sm font-semibold leading-tight">Vita, your Dentivital assistant</p>
+                <p className="text-[11px] text-white/70">AI assistant. It can make mistakes.</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -208,10 +221,20 @@ export default function ShopAssistant() {
                         : "whitespace-pre-wrap rounded-2xl rounded-bl-sm border border-dv-line bg-white px-3.5 py-2 text-sm text-dv-ink"
                     }
                   >
-                    {t.content}
+                    {t.fresh ? (
+                      <TypedText
+                        text={t.content}
+                        onProgress={scrollToEnd}
+                        onDone={() =>
+                          setTurns((all) => all.map((x, j) => (j === i ? { ...x, fresh: false } : x)))
+                        }
+                      />
+                    ) : (
+                      t.content
+                    )}
                   </div>
 
-                  {t.ui?.products?.length ? (
+                  {!t.fresh && t.ui?.products?.length ? (
                     <div className="space-y-2">
                       {t.ui.products.map((p) => (
                         <ProductRow key={p.id} product={p} onAdd={() => addToCart(p)} />
@@ -219,7 +242,7 @@ export default function ShopAssistant() {
                     </div>
                   ) : null}
 
-                  {t.ui?.cartSuggestions?.map(({ product, quantity }) => (
+                  {!t.fresh && t.ui?.cartSuggestions?.map(({ product, quantity }) => (
                     <button
                       key={`cart-${product.id}`}
                       type="button"
@@ -232,7 +255,7 @@ export default function ShopAssistant() {
                     </button>
                   ))}
 
-                  {t.ui?.ticketCreated && (
+                  {!t.fresh && t.ui?.ticketCreated && (
                     <p className="flex items-center gap-1.5 text-xs text-dv-success">
                       <LifeBuoy className="h-3.5 w-3.5" /> Sent to our support team
                     </p>
@@ -242,8 +265,16 @@ export default function ShopAssistant() {
             ))}
 
             {busy && (
-              <div className="flex items-center gap-2 text-xs text-dv-ink-soft">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Vita is typing…
+              <div className="flex justify-start" role="status" aria-label="Vita is writing a reply">
+                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-dv-line bg-white px-4 py-3.5">
+                  {[0, 1, 2].map((d) => (
+                    <span
+                      key={d}
+                      className="h-2 w-2 rounded-full bg-dv-teal-500 motion-safe:animate-[dv-typing_1.2s_ease-in-out_infinite]"
+                      style={{ animationDelay: `${d * 0.15}s` }}
+                    />
+                  ))}
+                </div>
               </div>
             )}
 
@@ -319,5 +350,61 @@ function ProductRow({ product, onAdd }: { product: AgentProduct; onAdd: () => vo
         <ShoppingBag className="h-4 w-4" />
       </button>
     </div>
+  );
+}
+
+/**
+ * Reveals a reply word by word, like it is being written. Long replies speed
+ * up so nothing takes more than about two seconds. Reduced-motion users get
+ * the whole text at once.
+ */
+function TypedText({
+  text,
+  onDone,
+  onProgress,
+}: {
+  text: string;
+  onDone: () => void;
+  onProgress?: () => void;
+}) {
+  const words = text.split(/(\s+)/);
+  const [count, setCount] = useState(0);
+  const done = useRef(onDone);
+  const progress = useRef(onProgress);
+  useEffect(() => {
+    done.current = onDone;
+    progress.current = onProgress;
+  });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      done.current();
+      return;
+    }
+    const step = Math.max(1, Math.ceil(words.length / 80));
+    const id = window.setInterval(() => {
+      setCount((c) => {
+        const next = Math.min(words.length, c + step);
+        if (next >= words.length) {
+          window.clearInterval(id);
+          window.setTimeout(() => done.current(), 120);
+        }
+        return next;
+      });
+      progress.current?.();
+    }, 28);
+    return () => window.clearInterval(id);
+  }, [words.length]);
+
+  return (
+    <>
+      {words.slice(0, count).join("")}
+      {count < words.length && (
+        <span
+          aria-hidden
+          className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] bg-dv-teal-500 motion-safe:animate-pulse"
+        />
+      )}
+    </>
   );
 }

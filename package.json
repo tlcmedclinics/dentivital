@@ -9,7 +9,8 @@
     "build:turbo": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx scripts/seed.mts"
+    "seed": "tsx scripts/seed.mts",
+    "fix:dashes": "tsx scripts/remove-dashes.mts"
   },
   "dependencies": {
     "@stripe/stripe-js": "^9.12.1",

@@ -151,7 +151,7 @@ export default function CustomersTable({
                     </td>
                     <td className="px-5 py-3.5">
                       {user.id === currentUserId ? (
-                        <p className="text-right text-xs text-dv-ink-soft">—</p>
+                        <p className="text-right text-xs text-dv-ink-soft">-</p>
                       ) : (
                         <div className="flex flex-wrap justify-end gap-2">
                           <button

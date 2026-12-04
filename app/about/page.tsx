@@ -4,11 +4,12 @@ import Link from "next/link";
 import { ArrowRight, HeartPulse, Leaf, Microscope, ShieldCheck } from "lucide-react";
 import { FadeIn, Stagger, StaggerItem } from "@/components/AnimatedSection";
 import { FOUNDER } from "@/lib/assets";
+import { RevealLines } from "@/components/AnimatedSection";
 
 export const metadata: Metadata = {
   title: "Who We Are",
   description:
-    "Dentivital was born from a vision to transform dental care — natural teeth whitening with enamel restoration and gum health improvement.",
+    "Dentivital was born from a vision to transform dental care: natural teeth whitening with enamel restoration and better gum health.",
 };
 
 const PILLARS = [
@@ -20,7 +21,7 @@ const PILLARS = [
   {
     Icon: Leaf,
     title: "Naturally derived",
-    body: "Echinacea, Myrrh, Coconut oil and Hydroxyapatite — actives chosen for what they do beyond whitening.",
+    body: "Echinacea, myrrh, coconut oil and hydroxyapatite, each chosen for what it does beyond whitening.",
   },
   {
     Icon: ShieldCheck,
@@ -39,13 +40,15 @@ export default function AboutPage() {
     <>
       <section className="border-b border-dv-line bg-gradient-to-br from-dv-mint-100 via-dv-mint-50 to-dv-coral-100/40 py-16">
         <div className="dv-container max-w-3xl">
-          <p className="eyebrow text-dv-coral-600">Our Brand Story</p>
-          <h1 className="mt-3 font-display text-4xl leading-tight text-dv-teal-900 sm:text-5xl">
-            We believe in natural teeth whitening but with enamel restoration and gum health
-            improvement as well.
-          </h1>
+          <p className="eyebrow text-dv-coral-600">Our story</p>
+          <RevealLines
+            as="h1"
+            inView={false}
+            lines={["Natural whitening that", "also restores enamel", "and cares for your gums"]}
+            className="dv-display-2 mt-3 text-dv-teal-900"
+          />
           <p className="mt-5 text-sm leading-relaxed text-dv-ink-soft sm:text-base">
-            Oral health re-imagined, whitening strips re-engineered.
+            A whitening strip, rethought by a dentist with 30 years of practice.
           </p>
         </div>
       </section>
@@ -60,14 +63,14 @@ export default function AboutPage() {
               address underlying oral health issues, leading to bigger problems down the line.
             </p>
             <p>
-              He saw an opportunity in the 30 minutes that whitening strips are typically applied —
-              time that could deliver therapeutic benefits far beyond whitening.
+              He saw an opportunity in the 30 minutes a whitening strip usually stays on. That time
+              could do far more for your mouth than whitening alone.
             </p>
             <p>
               The team got to work developing &ldquo;triple action, zero sensitivity whitening with
               enamel restoration&rdquo; products to optimise that short window. We incorporated
               natural, gentle but effective ingredients backed by extensive research to create an
-              experience that whitens teeth, strengthens enamel and improves gum health — all
+              experience that whitens teeth, strengthens enamel and improves gum health, all
               without sensitivity.
             </p>
           </div>
@@ -93,25 +96,25 @@ export default function AboutPage() {
 
       <section className="bg-dv-teal-900 py-16 text-dv-mint-50">
         <div className="dv-container max-w-3xl text-center">
-          <p className="eyebrow text-dv-coral-500">Our Founder</p>
+          <p className="eyebrow text-dv-coral-500">Our founder</p>
           <blockquote className="mt-4 font-display text-2xl leading-snug sm:text-3xl">
             &ldquo;A healthy smile is more than just white teeth. It&apos;s a balanced oral
             ecosystem.&rdquo;
           </blockquote>
           <p className="mt-6 text-sm leading-relaxed text-dv-mint-50/75">
             Our patent-pending formulations offer triple action, zero sensitivity whitening with
-            enamel restoration and improved gum health — using all-natural ingredients including
+            enamel restoration and improved gum health, using all-natural ingredients including
             Echinacea, Coconut and Myrrh oils, and Hydroxyapatite.
           </p>
-          <p className="mt-4 text-sm text-dv-mint-50/60">— Dr. Naseem Chaudhry, CEO &amp; Founder</p>
+          <p className="mt-4 text-sm text-dv-mint-50/60">Dr. Naseem Chaudhry, CEO and Founder</p>
         </div>
       </section>
 
       <section className="dv-container py-16">
         <FadeIn className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="eyebrow text-dv-coral-600">What We Stand For</p>
+          <p className="eyebrow text-dv-coral-600">What we stand for</p>
           <h2 className="mt-2 font-display text-3xl text-dv-teal-900">
-            Restoring smiles, revitalising health, reclaiming confidence
+            What guides every formula we make
           </h2>
         </FadeIn>
 
