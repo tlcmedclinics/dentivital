@@ -35,7 +35,14 @@ export async function runAgent(params: {
     ...params.history.map((t) => ({ role: t.role, content: t.content }) as ChatMessage),
   ];
 
+  const deadline = Date.now() + 40_000;
+
   for (let step = 0; step < MAX_STEPS; step++) {
+    if (Date.now() > deadline) {
+      const err = new Error("Agent took too long");
+      err.name = "AbortError";
+      throw err;
+    }
     const { content, toolCalls, geminiParts } = await chatCompletion({ messages, tools: toolSchemas });
 
     if (!toolCalls.length) {

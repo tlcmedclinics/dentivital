@@ -233,7 +233,7 @@ async function geminiRequest(params: {
   });
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
+  const timer = setTimeout(() => controller.abort(), 20_000);
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,
@@ -246,9 +246,11 @@ async function geminiRequest(params: {
           ...(functionDeclarations.length ? { tools: [{ functionDeclarations }] } : {}),
           // Gemini 3 models are tuned for their default temperature; lowering
           // it can make them loop, so only older models get our value.
-          ...(params.model.startsWith("gemini-3")
-            ? {}
-            : { generationConfig: { temperature: params.temperature ?? 0.3 } }),
+          // Gemini 3: keep the default temperature, and ask for light thinking
+          // so a shopping reply comes back in seconds, not tens of seconds.
+          generationConfig: params.model.startsWith("gemini-3")
+            ? { thinkingConfig: { thinkingLevel: "low" } }
+            : { temperature: params.temperature ?? 0.3 },
         }),
         signal: controller.signal,
       }

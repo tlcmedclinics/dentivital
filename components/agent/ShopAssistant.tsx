@@ -108,6 +108,7 @@ export default function ShopAssistant() {
     try {
       const res = await fetch("/api/agent/chat", {
         method: "POST",
+        signal: AbortSignal.timeout(60_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           conversationId,
@@ -126,7 +127,12 @@ export default function ShopAssistant() {
         ...t,
         {
           role: "assistant",
-          content: err instanceof Error ? err.message : "Something went wrong. Please try again.",
+          content:
+            err instanceof Error && err.name === "TimeoutError"
+              ? "That took too long to answer. Please try again in a moment."
+              : err instanceof Error
+                ? err.message
+                : "Something went wrong. Please try again.",
         },
       ]);
     } finally {
