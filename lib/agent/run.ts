@@ -82,6 +82,8 @@ export async function logTurn(params: {
   toolsUsed: string[];
   failed?: boolean;
   handedOff?: boolean;
+  /** Technical error text. Stored for the admin page only, never sent to customers. */
+  errorDetail?: string;
 }) {
   if (!process.env.MONGODB_URI) return;
   try {
@@ -99,7 +101,15 @@ export async function logTurn(params: {
           turns: {
             $each: [
               { role: "user", content: params.userMessage.slice(0, 2000), tools: [], at: now },
-              { role: "assistant", content: params.reply.slice(0, 4000), tools: params.toolsUsed, at: now },
+              {
+                role: "assistant",
+                content: (params.errorDetail
+                  ? `${params.reply}\n\n[Error, visible to admins only] ${params.errorDetail}`
+                  : params.reply
+                ).slice(0, 4000),
+                tools: params.toolsUsed,
+                at: now,
+              },
             ],
             $slice: -100,
           },

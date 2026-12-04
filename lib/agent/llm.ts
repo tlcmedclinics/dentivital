@@ -10,6 +10,16 @@
  * Server-only: it reads the API key from the environment.
  */
 
+import dns from "node:dns";
+
+// Some hosts advertise IPv6 but can't route it, so outgoing requests hang
+// until they time out. Prefer IPv4 addresses for the AI provider.
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  /* older Node: ignore */
+}
+
 export type ChatRole = "system" | "user" | "assistant" | "tool";
 
 export type ToolCall = {
