@@ -14,11 +14,21 @@ import mongoose from "mongoose";
 config({ path: ".env.local" });
 config({ path: ".env" });
 
-import Product from "../models/Product";
-import Blog from "../models/Blog";
-import Faq from "../models/Faq";
-import Testimonial from "../models/Testimonial";
-import KnowledgeDoc from "../models/KnowledgeDoc";
+import ProductModule from "../models/Product";
+import BlogModule from "../models/Blog";
+import FaqModule from "../models/Faq";
+import TestimonialModule from "../models/Testimonial";
+import KnowledgeDocModule from "../models/KnowledgeDoc";
+
+// tsx can hand a CommonJS-compiled model over wrapped as { default: Model }.
+function unwrap<T>(m: T): T {
+  return ((m as unknown as { default?: T }).default ?? m) as T;
+}
+const Product = unwrap(ProductModule);
+const Blog = unwrap(BlogModule);
+const Faq = unwrap(FaqModule);
+const Testimonial = unwrap(TestimonialModule);
+const KnowledgeDoc = unwrap(KnowledgeDocModule);
 
 const APPLY = process.argv.includes("--apply");
 

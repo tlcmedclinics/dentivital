@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx scripts/seed.mts",
-    "fix:dashes": "tsx scripts/remove-dashes.mts"
+    "fix:dashes": "tsx scripts/remove-dashes.mts",
+    "reset-password": "tsx scripts/reset-password.mts"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.0",
