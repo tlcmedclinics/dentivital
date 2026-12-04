@@ -28,8 +28,8 @@ async function timed<T>(fn: () => Promise<T>) {
   }
 }
 
-async function get(url: string, init?: RequestInit) {
-  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+async function get(url: string, init?: RequestInit, timeoutMs = 15_000) {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   const text = await res.text();
   return { status: res.status, body: text.slice(0, 300) };
 }
@@ -48,19 +48,67 @@ export async function GET(req: NextRequest) {
     timed(() => get(`https://${host}/`)),
   ]);
 
-  const modelCall =
+  // Try several models side by side to see which one answers this key, and
+  // how fast. ?models=a,b,c overrides the list.
+  const requested = req.nextUrl.searchParams.get("models");
+  const candidates = Array.from(
+    new Set(
+      (requested
+        ? requested.split(",")
+        : [model, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+      )
+        .map((m) => m.trim())
+        .filter(Boolean)
+    )
+  ).slice(0, 6);
+
+  const keyHeaders = { "Content-Type": "application/json", "x-goog-api-key": apiKey };
+
+  const listModels =
     provider === "gemini" && apiKey
-      ? await timed(() =>
-          get(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-              body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with: ok" }] }] }),
-            }
+      ? await timed(async () => {
+          const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+            headers: keyHeaders,
+            signal: AbortSignal.timeout(15_000),
+          });
+          const text = await res.text();
+          if (!res.ok) return { status: res.status, body: text.slice(0, 300) };
+          const data = JSON.parse(text) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+          return {
+            status: res.status,
+            flashModels: (data.models ?? [])
+              .filter((m) => m.supportedGenerationMethods?.includes("generateContent") && /flash/.test(m.name))
+              .map((m) => m.name.replace("models/", "")),
+          };
+        })
+      : { ok: false, ms: 0, error: "skipped" };
+
+  const modelCalls =
+    provider === "gemini" && apiKey
+      ? Object.fromEntries(
+          await Promise.all(
+            candidates.map(async (m) => [
+              m,
+              await timed(() =>
+                get(
+                  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+                  {
+                    method: "POST",
+                    headers: keyHeaders,
+                    body: JSON.stringify({
+                      contents: [{ role: "user", parts: [{ text: "Reply with the single word: ok" }] }],
+                      ...(m.startsWith("gemini-3")
+                        ? { generationConfig: { thinkingConfig: { thinkingLevel: "low" } } }
+                        : {}),
+                    }),
+                  },
+                  25_000
+                )
+              ),
+            ])
           )
         )
-      : { ok: false, ms: 0, error: provider === "gemini" ? "AI_API_KEY not set" : "skipped (not Gemini)" };
+      : { skipped: provider === "gemini" ? "AI_API_KEY not set" : "not Gemini" };
 
   return NextResponse.json({
     node: process.version,
@@ -71,6 +119,7 @@ export async function GET(req: NextRequest) {
     dns: dnsAll,
     internet: google,
     providerHost: provHome,
-    modelCall,
+    listModels,
+    modelCalls,
   });
 }
