@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bot,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -59,6 +60,7 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/shipping", label: "Shipping", icon: Truck },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/messages", label: "Inbox", icon: Mail },
+  { href: "/admin/assistant", label: "AI Assistant", icon: Bot },
 ];
 
 const NAVS: Record<DashboardVariant, NavItem[]> = {
